@@ -3,193 +3,274 @@
     {
       "id": "P001",
       "name": "முருகேசன்",
-      "name_latin": [
-        "Murugesan",
-        "Murusegan"
-      ],
+      "salutation": "ஐயா",
       "phone": "+919840000001",
       "dob": "1958-03-12",
       "language": "ta-IN",
-      "allergies": [
-        "penicillin"
-      ],
-      "flags": [
-        "diabetes"
-      ],
+      "consent": { "given": true, "at": "2026-10-11" },
+      "conditions": ["diabetes", "hypertension"],
+      "allergies": [{ "substance": "penicillin", "reaction": "rash" }],
       "surgery": {
         "procedure": "total_knee_replacement",
         "side": "right",
         "date": "2026-10-10",
-        "surgeon": "Dr. Ramesh"
+        "surgeon": "Dr. Ramesh",
+        "discharge_date": "2026-10-13",
+        "weight_bearing": "as tolerated, walking with a frame",
+        "immobiliser": "knee brace at night",
+        "suture_removal": "2026-10-24",
+        "physio": "started 2026-10-11, daily knee exercises"
       },
-      "last_visit": "2026-10-14",
+      "next_appointment": {
+        "date": "2026-10-24",
+        "time": "10:30",
+        "clinician": "Dr. Ramesh",
+        "place": "Ortho OPD"
+      },
+      "last_visit": { "date": "2026-10-14", "note": "wound clean; swelling settling" },
       "open_tickets": [],
-      "last_call_outcome": "doing well"
+      "last_call_outcome": {
+        "date": "2026-10-14",
+        "summary": "doing well; pain controlled"
+      },
+      "caregiver": null
     },
     {
       "id": "P002",
       "name": "லக்ஷ்மி",
-      "name_latin": [
-        "Lakshmi",
-        "Laxmi"
-      ],
+      "salutation": "அம்மா",
       "phone": "+919840000002",
       "dob": "1965-07-22",
       "language": "ta-IN",
+      "consent": { "given": true, "at": "2026-10-16" },
+      "conditions": [],
       "allergies": [],
-      "flags": [],
       "surgery": {
         "procedure": "total_knee_replacement",
         "side": "left",
         "date": "2026-10-14",
-        "surgeon": "Dr. Ramesh"
+        "surgeon": "Dr. Ramesh",
+        "discharge_date": "2026-10-16",
+        "weight_bearing": "as tolerated, walking with a walker",
+        "immobiliser": "knee brace at night",
+        "suture_removal": "2026-10-28",
+        "physio": "started 2026-10-15, daily knee exercises"
       },
-      "last_visit": null,
+      "next_appointment": {
+        "date": "2026-10-24",
+        "time": "11:30",
+        "clinician": "Dr. Ramesh",
+        "place": "Ortho OPD"
+      },
+      "last_visit": { "date": "2026-10-16", "note": "discharged; wound clean and dry" },
       "open_tickets": [],
-      "last_call_outcome": null
+      "last_call_outcome": null,
+      "caregiver": null
     },
     {
       "id": "P003",
       "name": "கார்த்திக்",
-      "name_latin": [
-        "Karthik",
-        "Karthick"
-      ],
+      "salutation": "அண்ணா",
       "phone": "+919840000003",
       "dob": "1990-11-05",
       "language": "ta-IN",
+      "consent": { "given": true, "at": "2026-10-04" },
+      "conditions": [],
       "allergies": [],
-      "flags": [],
       "surgery": {
         "procedure": "acl_reconstruction",
         "side": "right",
         "date": "2026-10-03",
-        "surgeon": "Dr. Suresh"
+        "surgeon": "Dr. Suresh",
+        "discharge_date": "2026-10-04",
+        "weight_bearing": "partial, with crutches and the brace locked straight",
+        "immobiliser": "hinged knee brace",
+        "suture_removal": "2026-10-14",
+        "physio": "started 2026-10-05, three sessions a week"
       },
-      "last_visit": "2026-10-10",
+      "next_appointment": {
+        "date": "2026-10-17",
+        "time": "18:00",
+        "clinician": "Dr. Suresh",
+        "place": "Physio department"
+      },
+      "last_visit": { "date": "2026-10-10", "note": "brace fitted; swelling reducing" },
       "open_tickets": [],
-      "last_call_outcome": null
+      "last_call_outcome": null,
+      "caregiver": null
     },
     {
       "id": "P004",
       "name": "அனிதா",
-      "name_latin": [
-        "Anitha",
-        "Anita"
-      ],
+      "salutation": "அக்கா",
       "phone": "+919840000004",
       "dob": "1979-01-30",
       "language": "ta-IN",
-      "allergies": [
-        "sulfa"
-      ],
-      "flags": [
-        "anticoagulant"
-      ],
+      "consent": { "given": true, "at": "2026-10-08" },
+      "conditions": ["anticoagulant"],
+      "allergies": [{ "substance": "sulfa", "reaction": "hives" }],
       "surgery": {
         "procedure": "knee_arthroscopy",
         "side": "left",
         "date": "2026-10-07",
-        "surgeon": "Dr. Suresh"
+        "surgeon": "Dr. Suresh",
+        "discharge_date": "2026-10-07",
+        "weight_bearing": "as tolerated",
+        "immobiliser": "none",
+        "suture_removal": "2026-10-18",
+        "physio": "started 2026-10-09, home exercises"
+      },
+      "next_appointment": {
+        "date": "2026-10-21",
+        "time": "09:30",
+        "clinician": "Dr. Suresh",
+        "place": "Ortho OPD"
       },
       "last_visit": null,
       "open_tickets": [],
-      "last_call_outcome": null
+      "last_call_outcome": null,
+      "caregiver": null
     },
     {
       "id": "P005",
       "name": "செல்வம்",
-      "name_latin": [
-        "Selvam"
-      ],
+      "salutation": "ஐயா",
       "phone": "+919840000005",
       "dob": "1950-09-18",
       "language": "ta-IN",
+      "consent": { "given": true, "at": "2026-10-12" },
+      "conditions": ["diabetes", "anticoagulant"],
       "allergies": [],
-      "flags": [
-        "diabetes",
-        "anticoagulant"
-      ],
       "surgery": {
         "procedure": "meniscus_repair",
         "side": "right",
         "date": "2026-10-10",
-        "surgeon": "Dr. Ramesh"
+        "surgeon": "Dr. Ramesh",
+        "discharge_date": "2026-10-12",
+        "weight_bearing": "partial, with crutches",
+        "immobiliser": "knee brace",
+        "suture_removal": "2026-10-24",
+        "physio": "started 2026-10-13"
+      },
+      "next_appointment": {
+        "date": "2026-10-24",
+        "time": "12:00",
+        "clinician": "Dr. Ramesh",
+        "place": "Ortho OPD"
       },
       "last_visit": null,
       "open_tickets": [],
-      "last_call_outcome": null
+      "last_call_outcome": null,
+      "caregiver": {
+        "name": "கவிதா",
+        "relationship": "daughter",
+        "phone": "+919840000101"
+      }
     },
     {
       "id": "P006",
       "name": "பிரியா",
-      "name_latin": [
-        "Priya"
-      ],
+      "salutation": "அக்கா",
       "phone": "+919840000006",
       "dob": "1988-05-14",
       "language": "ta-IN",
+      "consent": { "given": true, "at": "2026-09-21" },
+      "conditions": [],
       "allergies": [],
-      "flags": [],
       "surgery": {
         "procedure": "total_knee_replacement",
         "side": "left",
         "date": "2026-09-20",
-        "surgeon": "Dr. Ramesh"
+        "surgeon": "Dr. Ramesh",
+        "discharge_date": "2026-09-23",
+        "weight_bearing": "full",
+        "immobiliser": "none",
+        "suture_removal": "2026-10-02",
+        "physio": "outpatient, twice a week"
       },
-      "last_visit": "2026-09-28",
+      "next_appointment": {
+        "date": "2026-10-20",
+        "time": "10:00",
+        "clinician": "Dr. Ramesh",
+        "place": "Ortho OPD"
+      },
+      "last_visit": {
+        "date": "2026-09-28",
+        "note": "range of movement good; pain minimal"
+      },
       "open_tickets": [],
-      "last_call_outcome": null
+      "last_call_outcome": null,
+      "caregiver": null
     },
     {
       "id": "P007",
       "name": "கமலா",
-      "name_latin": [
-        "Kamala",
-        "Kamla"
-      ],
+      "salutation": "அம்மா",
       "phone": "+919840000001",
       "dob": "1962-12-01",
       "language": "ta-IN",
+      "consent": { "given": true, "at": "2026-10-09" },
+      "conditions": ["diabetes"],
       "allergies": [],
-      "flags": [
-        "diabetes"
-      ],
       "surgery": {
         "procedure": "total_knee_replacement",
         "side": "right",
         "date": "2026-10-08",
-        "surgeon": "Dr. Ramesh"
+        "surgeon": "Dr. Ramesh",
+        "discharge_date": "2026-10-11",
+        "weight_bearing": "as tolerated, walking with a frame",
+        "immobiliser": "knee brace at night",
+        "suture_removal": "2026-10-22",
+        "physio": "started 2026-10-10, daily knee exercises"
+      },
+      "next_appointment": {
+        "date": "2026-10-22",
+        "time": "10:00",
+        "clinician": "Dr. Ramesh",
+        "place": "Ortho OPD"
       },
       "last_visit": null,
       "open_tickets": [],
-      "last_call_outcome": null
+      "last_call_outcome": null,
+      "caregiver": null
     },
     {
       "id": "P008",
       "name": "ராஜேந்திரன்",
-      "name_latin": [
-        "Rajendran"
-      ],
+      "salutation": "அண்ணா",
       "phone": "+919840000008",
       "dob": "1972-06-25",
       "language": "ta-IN",
-      "allergies": [
-        "latex"
-      ],
-      "flags": [],
+      "consent": { "given": true, "at": "2026-10-13" },
+      "conditions": [],
+      "allergies": [{ "substance": "latex", "reaction": "contact rash" }],
       "surgery": {
         "procedure": "knee_arthroscopy",
         "side": "right",
         "date": "2026-10-12",
-        "surgeon": "Dr. Suresh"
+        "surgeon": "Dr. Suresh",
+        "discharge_date": "2026-10-12",
+        "weight_bearing": "as tolerated",
+        "immobiliser": "none",
+        "suture_removal": "2026-10-23",
+        "physio": "home exercises from 2026-10-14"
+      },
+      "next_appointment": {
+        "date": "2026-10-26",
+        "time": "15:00",
+        "clinician": "Dr. Suresh",
+        "place": "Ortho OPD"
       },
       "last_visit": null,
       "open_tickets": [
-        "ticket-1042",
-        "follow-up-call"
+        {
+          "id": "ticket-1042",
+          "priority": "P2",
+          "summary": "asked for a follow-up call about night pain"
+        }
       ],
-      "last_call_outcome": null
+      "last_call_outcome": null,
+      "caregiver": null
     }
   ]
 }

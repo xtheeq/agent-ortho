@@ -5,6 +5,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
+import clinic
 from clinic import (
     dev_room_name,
     dev_room_patient,
@@ -48,14 +49,73 @@ def test_post_op_day_is_computed(patient_id: str, day: int) -> None:
     assert f"post-op day {day}" in hot_context(patient, NOW)
 
 
-def test_hot_context_includes_modifiers_and_allergies() -> None:
+def test_hot_context_includes_conditions_and_allergies() -> None:
     card = hot_context(find_patients("+919840000004")[0], NOW)
-    assert "blood thinners" in card  # anticoagulant modifier
-    assert "sulfa" in card
+    assert "blood thinners" in card  # anticoagulant condition
+    assert "sulfa (hives)" in card
+
+
+def test_hot_context_includes_the_recovery_plan_and_appointment() -> None:
+    card = hot_context(find_patients("+919840000002")[0], NOW)
+    assert "Surgery: total knee replacement, left side" in card
+    assert "Recovery plan:" in card
+    assert "weight-bearing:" in card
+    assert "sutures out 2026-10-28" in card
+    assert "Next appointment: 2026-10-24 11:30" in card
+
+
+def test_hot_context_includes_salutation_and_consent() -> None:
+    card = hot_context(find_patients("+919840000002")[0], NOW)
+    assert "அம்மா" in card
+    assert "consent given 2026-10-16" in card
+
+
+def test_hot_context_includes_caregiver_and_tickets() -> None:
+    caregiver = hot_context(find_patients("+919840000005")[0], NOW)
+    assert "Caregiver: கவிதா (daughter)" in caregiver
+    ticket = hot_context(find_patients("+919840000008")[0], NOW)
+    assert "ticket-1042 (P2)" in ticket
 
 
 def test_hot_context_is_bounded() -> None:
+    # A latency and privacy control: the card must stay small.
     assert len(hot_context(find_patients("+919840000005")[0], NOW).split()) < 200
+
+
+def test_fixture_matches_the_schema() -> None:
+    patient_keys = {
+        "id",
+        "name",
+        "salutation",
+        "phone",
+        "dob",
+        "language",
+        "consent",
+        "conditions",
+        "allergies",
+        "surgery",
+        "next_appointment",
+        "last_visit",
+        "open_tickets",
+        "last_call_outcome",
+        "caregiver",
+    }
+    surgery_keys = {
+        "procedure",
+        "side",
+        "date",
+        "surgeon",
+        "discharge_date",
+        "weight_bearing",
+        "immobiliser",
+        "suture_removal",
+        "physio",
+    }
+    assert clinic._PATIENTS
+    for patient in clinic._PATIENTS:
+        assert set(patient) == patient_keys
+        if patient["surgery"] is not None:
+            assert set(patient["surgery"]) == surgery_keys
 
 
 def test_dev_room_name_roundtrip() -> None:

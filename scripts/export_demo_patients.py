@@ -25,7 +25,6 @@ def main() -> None:
         {
             "id": patient["id"],
             "name": patient["name"],
-            "name_latin": patient["name_latin"][0] if patient["name_latin"] else "",
             "procedure": (
                 patient["surgery"]["procedure"].replace("_", " ")
                 if patient["surgery"]

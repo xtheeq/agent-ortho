@@ -33,6 +33,9 @@ def chart_block(patient: Patient | None, *, ambiguous: bool, now: datetime) -> s
             f"{hot_context(patient, now)}\n"
             "- You already know this patient. Do NOT ask them to confirm who they "
             "are, and do not ask for a date of birth.\n"
+            "- You may state the next appointment, the recovery plan, and the "
+            "suture-removal date from the chart. You cannot book, move, or cancel "
+            "an appointment.\n"
             "- Use only what is in the chart above; never invent details."
         )
     reason = (
