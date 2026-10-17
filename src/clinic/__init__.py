@@ -6,6 +6,7 @@ backed by the HIS. Everything around it — SIP caller ID, verification, and
 the way clinical context reaches the model — is production code.
 """
 
+from clinic.dates import parse_spoken_date
 from clinic.dev import dev_patient_id, dev_room_name
 from clinic.hot_context import assemble_hot_context
 from clinic.models import (
@@ -29,4 +30,5 @@ __all__ = [
     "assemble_hot_context",
     "dev_patient_id",
     "dev_room_name",
+    "parse_spoken_date",
 ]

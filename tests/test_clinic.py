@@ -12,9 +12,11 @@ from clinic import (
     assemble_hot_context,
     dev_patient_id,
     dev_room_name,
+    parse_spoken_date,
 )
 
 IST = ZoneInfo("Asia/Kolkata")
+NOW = datetime(2026, 10, 17, 10, 0, tzinfo=IST)
 
 
 @pytest.fixture
@@ -22,11 +24,11 @@ def repo() -> SyntheticPatientRepository:
     return SyntheticPatientRepository.from_csv()
 
 
-def _call(repo: SyntheticPatientRepository, ani: str, now: datetime) -> CallContext:
+def _call(repo: SyntheticPatientRepository, ani: str) -> CallContext:
     return CallContext(
         clinic=ClinicConfig(),
         ani=ani,
-        now=now,
+        now=NOW,
         repo=repo,
         candidate_ids=repo.find_patient_ids_by_phone(ani),
     )
@@ -49,103 +51,68 @@ def test_unknown_number_has_no_candidates(
     assert repo.find_patient_ids_by_phone("+919999999999") == []
 
 
-def test_verify_success_returns_chart(repo: SyntheticPatientRepository) -> None:
-    call = _call(repo, "+919840000002", datetime(2026, 10, 17, 10, 0, tzinfo=IST))
-    chart = call.verify("லக்ஷ்மி", date(1965, 7, 22))
+def test_verify_by_date_of_birth(repo: SyntheticPatientRepository) -> None:
+    call = _call(repo, "+919840000002")
+    chart = call.verify(date(1965, 7, 22))
     assert chart is not None
     assert chart.patient.id == "P002"
     assert call.verified_patient_id == "P002"
     assert call.verification_failed is False
 
 
-def test_verify_wrong_dob_fails(repo: SyntheticPatientRepository) -> None:
-    call = _call(repo, "+919840000002", datetime(2026, 10, 17, 10, 0, tzinfo=IST))
-    assert call.verify("லக்ஷ்மி", date(1965, 7, 23)) is None
+def test_verify_wrong_date_of_birth_fails(
+    repo: SyntheticPatientRepository,
+) -> None:
+    call = _call(repo, "+919840000002")
+    assert call.verify(date(1965, 7, 23)) is None
     assert call.verification_failed is True
     assert call.verified_patient_id is None
 
 
-def test_verify_wrong_name_fails(repo: SyntheticPatientRepository) -> None:
-    call = _call(repo, "+919840000002", datetime(2026, 10, 17, 10, 0, tzinfo=IST))
-    assert call.verify("வேற யாரோ", date(1965, 7, 22)) is None
+def test_verify_rejects_a_third_person_on_a_shared_number(
+    repo: SyntheticPatientRepository,
+) -> None:
+    # P001 and P007 share this number; a date matching neither still fails.
+    call = _call(repo, "+919840000001")
+    assert call.verify(date(1970, 1, 1)) is None
     assert call.verification_failed is True
 
 
-def test_shared_number_verifies_the_right_person(
+def test_shared_number_is_disambiguated_by_date_of_birth(
     repo: SyntheticPatientRepository,
 ) -> None:
-    call = _call(repo, "+919840000001", datetime(2026, 10, 17, 10, 0, tzinfo=IST))
-    chart = call.verify("கமலா", date(1962, 12, 1))
+    call = _call(repo, "+919840000001")
+    chart = call.verify(date(1962, 12, 1))
     assert chart is not None
     assert chart.patient.id == "P007"
 
 
-def test_verify_accepts_latin_alias(repo: SyntheticPatientRepository) -> None:
-    # The chart holds Tamil script, but a caller (and ASR) may give Latin. The
-    # seed carries Latin aliases for exactly this.
-    call = _call(repo, "+919840000001", datetime(2026, 10, 17, 10, 0, tzinfo=IST))
-    chart = call.verify("Murugesan", date(1958, 3, 12))
-    assert chart is not None
-    assert chart.patient.id == "P001"
-
-
-def test_verify_accepts_fuzzy_latin_spelling(
-    repo: SyntheticPatientRepository,
-) -> None:
-    call = _call(repo, "+919840000001", datetime(2026, 10, 17, 10, 0, tzinfo=IST))
-    chart = call.verify("Murugeshan", date(1958, 3, 12))
-    assert chart is not None
-    assert chart.patient.id == "P001"
-
-
-def test_verify_requires_dob_even_with_alias(
-    repo: SyntheticPatientRepository,
-) -> None:
-    call = _call(repo, "+919840000001", datetime(2026, 10, 17, 10, 0, tzinfo=IST))
-    assert call.verify("Murugesan", date(1958, 3, 13)) is None
-    assert call.verification_failed is True
-
-
-def test_verify_rejects_a_different_person(repo: SyntheticPatientRepository) -> None:
-    call = _call(repo, "+919840000001", datetime(2026, 10, 17, 10, 0, tzinfo=IST))
-    assert call.verify("Suresh", date(1958, 3, 12)) is None
-    assert call.verification_failed is True
-
-
 def test_no_phi_before_verification(repo: SyntheticPatientRepository) -> None:
-    call = _call(repo, "+919840000002", datetime(2026, 10, 17, 10, 0, tzinfo=IST))
+    call = _call(repo, "+919840000002")
     assert call.verified_patient_id is None
 
 
 @pytest.mark.parametrize(
-    ("patient_id", "now", "day"),
-    [
-        ("P002", datetime(2026, 10, 17, tzinfo=IST), 3),
-        ("P001", datetime(2026, 10, 17, tzinfo=IST), 7),
-        ("P003", datetime(2026, 10, 17, tzinfo=IST), 14),
-    ],
+    ("patient_id", "day"),
+    [("P002", 3), ("P001", 7), ("P003", 14)],
 )
 def test_post_op_day_is_computed(
-    repo: SyntheticPatientRepository, patient_id: str, now: datetime, day: int
+    repo: SyntheticPatientRepository, patient_id: str, day: int
 ) -> None:
-    card = assemble_hot_context(repo.get_chart(patient_id), now=now)
+    card = assemble_hot_context(repo.get_chart(patient_id), now=NOW)
     assert f"post-op day {day}" in card
 
 
 def test_hot_context_includes_modifiers_and_allergies(
     repo: SyntheticPatientRepository,
 ) -> None:
-    card = assemble_hot_context(
-        repo.get_chart("P004"), now=datetime(2026, 10, 17, tzinfo=IST)
-    )
+    card = assemble_hot_context(repo.get_chart("P004"), now=NOW)
     assert "blood thinners" in card  # anticoagulant modifier
     assert "sulfa" in card
 
 
 def test_hot_context_is_bounded(repo: SyntheticPatientRepository) -> None:
-    card = assemble_hot_context(
-        repo.get_chart("P005"), now=datetime(2026, 10, 17, tzinfo=IST)
-    )
+    card = assemble_hot_context(repo.get_chart("P005"), now=NOW)
     assert len(card.split()) < 200
 
 
@@ -178,3 +145,34 @@ def test_selected_person_resolves_to_their_candidates(
     chart = repo.get_chart(patient_id)
     assert chart is not None
     assert set(repo.find_patient_ids_by_phone(chart.patient.phone)) == {"P001", "P007"}
+
+
+@pytest.mark.parametrize(
+    "spoken",
+    [
+        "1958-03-12",
+        "1958-3-12",
+        "12-03-1958",
+        "12/3/1958",
+        "12 3 1958",
+        "12 March 1958",
+        "12 மார்ச் 1958",
+        "March 12, 1958",
+        "12-3-58",
+        "12th March 1958",
+    ],
+)
+def test_parse_spoken_date_accepts_common_forms(spoken: str) -> None:
+    assert parse_spoken_date(spoken, today=date(2026, 10, 17)) == date(1958, 3, 12)
+
+
+def test_parse_spoken_date_is_day_first_when_ambiguous() -> None:
+    # 1/12/1962 is read as 1 December 1962 (Indian order), not 12 January.
+    assert parse_spoken_date("1/12/1962", today=date(2026, 10, 17)) == date(1962, 12, 1)
+    assert parse_spoken_date("3/12/1962", today=date(2026, 10, 17)) == date(1962, 12, 3)
+
+
+def test_parse_spoken_date_rejects_nonsense() -> None:
+    for bad in ("", "next Tuesday", "31-02-1958", "1858-01-01"):
+        with pytest.raises(ValueError):
+            parse_spoken_date(bad, today=date(2026, 10, 17))

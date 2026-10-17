@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import difflib
 import json
 from dataclasses import dataclass, field
 from datetime import date, datetime
@@ -76,26 +75,14 @@ class Patient:
     # clinic-managed alias table instead.
     name_aliases: tuple[str, ...] = ()
 
-    def matches(self, full_name: str, date_of_birth: date) -> bool:
-        """Two-factor match: date of birth exactly, name tolerantly.
+    def matches_date_of_birth(self, date_of_birth: date) -> bool:
+        """Single knowledge factor, checked against the candidates from caller ID.
 
-        The name is compared against the chart name and every alias, exactly
-        first and then fuzzily, because a caller may give it in either script
-        and ASR is inconsistent.
+        Caller ID is not a secret, so this is one factor rather than two. It is
+        enough to choose between charts that share a number. A script-independent
+        second factor (which knee, last visit) can be added later if needed.
         """
-        if self.date_of_birth != date_of_birth:
-            return False
-        candidate = _norm_name(full_name)
-        if not candidate:
-            return False
-        for known in (self.full_name, *self.name_aliases):
-            normalized = _norm_name(known)
-            if normalized == candidate:
-                return True
-            ratio = difflib.SequenceMatcher(None, normalized, candidate).ratio()
-            if ratio >= _NAME_MATCH_RATIO:
-                return True
-        return False
+        return self.date_of_birth == date_of_birth
 
 
 @dataclass(frozen=True, slots=True)
@@ -136,20 +123,13 @@ class CallContext:
         """True when the caller's number is known to the clinic."""
         return bool(self.candidate_ids)
 
-    def verify(self, full_name: str, date_of_birth: date) -> Chart | None:
-        """Check two factors against the candidates matched by caller ID."""
+    def verify(self, date_of_birth: date) -> Chart | None:
+        """Match the caller's date of birth to the candidates from caller ID."""
         self.verification_failed = False
         for patient_id in self.candidate_ids:
             chart = self.repo.get_chart(patient_id)
-            if chart is not None and chart.patient.matches(full_name, date_of_birth):
+            if chart is not None and chart.patient.matches_date_of_birth(date_of_birth):
                 self.verified_patient_id = patient_id
                 return chart
         self.verification_failed = True
         return None
-
-
-def _norm_name(name: str) -> str:
-    return " ".join(name.casefold().split())
-
-
-_NAME_MATCH_RATIO = 0.82

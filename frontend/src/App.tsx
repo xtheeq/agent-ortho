@@ -75,7 +75,6 @@ function PersonPicker() {
                 <span className="patient-meta">
                   {patient.procedure}
                   {patient.side ? ` · ${patient.side}` : ""} · {patient.id}
-                  {patient.name_latin ? ` · say "${patient.name_latin}"` : ""}
                 </span>
               </button>
             </li>

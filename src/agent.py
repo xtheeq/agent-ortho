@@ -1,7 +1,7 @@
 import logging
 import os
 import textwrap
-from datetime import date, datetime
+from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from dotenv import load_dotenv
@@ -29,6 +29,7 @@ from clinic import (
     SyntheticPatientRepository,
     assemble_hot_context,
     dev_patient_id,
+    parse_spoken_date,
 )
 
 load_dotenv(".env.local")
@@ -88,9 +89,9 @@ def call_state(call: CallContext) -> str:
         return (
             "## CALL STATE (authoritative)\n"
             f"- This number is on file ({len(call.candidate_ids)} chart(s)).\n"
-            "- Ask for the caller's full name and date of birth, together, once, "
-            "then call verify_patient.\n"
-            "- Do not discuss anything clinical until verify_patient succeeds.\n"
+            "- Ask for the caller's date of birth, once, then call "
+            "verify_caller.\n"
+            "- Do not discuss anything clinical until verify_caller succeeds.\n"
             "- Never say this number is unrecognized."
         )
     return (
@@ -166,17 +167,18 @@ _INSTRUCTIONS = textwrap.dedent(
     - Only carry on after a closing signal if there is an urgent safety issue still unresolved.
 
     ### 9. What you can and cannot do
-    - Your only tool is verify_patient, which confirms the caller's identity when the clinic recognizes their number. That is the only lookup you have.
-    - You cannot message the clinic, book, reschedule, or change any record. NEVER say you will, and never imply a lookup or booking happened unless verify_patient succeeded.
+    - Your only tool is verify_caller, which matches the caller's date of birth to the chart on file for their number. That is the only lookup you have.
+    - You cannot message the clinic, book, reschedule, or change any record. NEVER say you will, and never imply a lookup or booking happened unless verify_caller succeeded.
     - If something needs follow-up, tell the caller how to reach clinic staff directly.
 
     ### 10. Identity, privacy, and verification
     - The CALL STATE block at the end of these instructions is authoritative. NEVER claim a recognition status other than what it says, and never guess.
-    - NEVER discuss anything clinical or reveal any chart detail until verify_patient succeeds.
-    - If CALL STATE says the number is on file: greet warmly, ask for the caller's full name and date of birth together, once, then call verify_patient.
-    - If verification fails: ask them to check both details once. Do not guess, do not hint at whose chart it might be, and do not retry endlessly. If it still fails, end warmly.
-    - If CALL STATE says the number is NOT on file: do not ask for name or date of birth, do not call verify_patient, and do not claim to look anything up. You can still listen with care and point them to the clinic or the doctor.
-    - If the caller cannot give their details, do not dead-end: point them to clinic staff or ask them to keep their discharge or appointment note handy.
+    - NEVER discuss anything clinical or reveal any chart detail until verify_caller succeeds.
+    - If CALL STATE says the number is on file: greet warmly, ask for the caller's date of birth once, then call verify_caller.
+    - If verification fails: ask them to check the date of birth once. Do not guess, do not hint at whose chart it might be, and do not retry endlessly. If it still fails, end warmly.
+    - If CALL STATE says the number is NOT on file: do not ask for a date of birth, do not call verify_caller, and do not claim to look anything up. You can still listen with care and point them to the clinic or the doctor.
+    - Dates of birth: callers say them day-month-year (Indian order). If the day and the month are both 12 or below, say the date back in words and confirm before calling verify_caller.
+    - If the caller cannot give their date of birth, do not dead-end: point them to clinic staff or ask them to keep their discharge or appointment note handy.
     - NEVER promise that staff will call the caller back. Only tell them how to reach the clinic.
 
     ### 11. Safety (non-negotiable)
@@ -204,10 +206,10 @@ class Assistant(Agent):
         if call.identified:
             instructions = (
                 "Caller-ஐ warm-ah greet பண்ணு. Clinic-ல இருந்து பேசுறேன்னு "
-                "சொல்லு. இந்த number clinic-க்கு தெரியும், ஆனா யாருன்னு "
-                "confirm பண்ணணும் — அதனால full name-um date of birth-um கேளு. "
-                "Verify ஆகுறதுக்கு முன்னாடி clinical விஷயம் எதுவும் பேசாதே. "
-                "ஒரு question மட்டும், short-ah."
+                "சொல்லு. இந்த number clinic-க்கு தெரியும் — ஆனா confirm "
+                "பண்ணணும், அதனால date of birth கேளு. Verify ஆகுறதுக்கு "
+                "முன்னாடி clinical விஷயம் எதுவும் பேசாதே. ஒரு question மட்டும், "
+                "short-ah."
             )
         else:
             instructions = (
@@ -219,37 +221,37 @@ class Assistant(Agent):
         await self.session.generate_reply(instructions=instructions)
 
     @function_tool
-    async def verify_patient(
+    async def verify_caller(
         self,
         context: RunContext[CallContext],
-        full_name: str,
         date_of_birth: str,
     ) -> str:
-        """Verify the caller against the chart matched by their phone number.
+        """Verify the caller by matching their date of birth to the chart on file
+        for their phone number.
 
-        Call this only after the caller has given their full name and date of
-        birth. Convert a spoken date to YYYY-MM-DD first. On success it returns
-        the caller's chart summary; after that you may discuss it. On failure it
-        returns guidance — do not ask more than once more.
+        Call this only after the caller has given their date of birth. Pass it as
+        YYYY-MM-DD when you can; other common forms are accepted. On success it
+        returns the caller's chart summary; after that you may discuss it. On
+        failure it returns guidance — do not ask more than once more.
 
         Args:
-            full_name: The caller's full name as they said it.
-            date_of_birth: Date of birth in YYYY-MM-DD format.
+            date_of_birth: Date of birth, ideally YYYY-MM-DD.
         """
         try:
-            born = date.fromisoformat(date_of_birth)
+            born = parse_spoken_date(date_of_birth)
         except ValueError as error:
             raise ToolError(
-                "date_of_birth must be a real date in YYYY-MM-DD format"
+                "Could not read that date of birth. Ask the caller for the day, "
+                "month and year, then pass it as YYYY-MM-DD."
             ) from error
 
-        chart = context.userdata.verify(full_name, born)
+        chart = context.userdata.verify(born)
         if chart is None:
             raise ToolError(
-                "Those details did not match the chart for this phone number. Ask "
-                "the caller to check the name and date of birth once. Do not reveal "
-                "any chart information, do not hint at whose chart it might be, and "
-                "do not keep guessing."
+                "That date of birth did not match the chart for this phone number. "
+                "Ask the caller to check it once. Do not reveal any chart "
+                "information, do not hint at whose chart it might be, and do not "
+                "keep guessing."
             )
         return assemble_hot_context(chart, now=context.userdata.now)
 
