@@ -106,8 +106,16 @@ region.
 
 ## Status
 
-The base voice agent is built and locked. The clinical layers from
-[`PLAN.md`](PLAN.md) — identity gate, hot context, recall floor, tickets, and
-the HIS bridge — are not built yet. The open risk is Tamil/Tanglish quality on
-Grok Voice 3.0, which xAI does not list as a supported language; it is validated
-by listening and by the scenarios in [`scenarios.yaml`](scenarios.yaml).
+The base voice agent is built and locked, and the caller's record is now
+resolved and injected: the phone number (SIP `sip.phoneNumber`, or the person
+selected in the dev frontend) maps to a chart, and the chart card goes into the
+guidance before the agent speaks. There is no identity-verification step —
+caller ID alone identifies the patient, and when a number matches more than one
+record no chart is loaded and the caller is routed to staff.
+
+The repository behind that is `src/clinic/` with synthetic fixtures; it is the
+single boundary that an HIS client replaces later. Still unbuilt from
+[`PLAN.md`](PLAN.md): the recall floor, tickets, and the HIS bridge. The open
+risk is Tamil/Tanglish quality on Grok Voice 3.0, which xAI does not list as a
+supported language; it is validated by listening and by the scenarios in
+[`scenarios.yaml`](scenarios.yaml).

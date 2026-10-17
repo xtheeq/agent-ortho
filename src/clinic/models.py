@@ -70,19 +70,6 @@ class Patient:
     language: str = "ta-IN"
     allergies: tuple[str, ...] = ()
     flags: tuple[str, ...] = ()
-    # Latin-script spellings of full_name, for callers and ASR that do not use
-    # Tamil script. Production would use a transliteration service or a
-    # clinic-managed alias table instead.
-    name_aliases: tuple[str, ...] = ()
-
-    def matches_date_of_birth(self, date_of_birth: date) -> bool:
-        """Single knowledge factor, checked against the candidates from caller ID.
-
-        Caller ID is not a secret, so this is one factor rather than two. It is
-        enough to choose between charts that share a number. A script-independent
-        second factor (which knee, last visit) can be added later if needed.
-        """
-        return self.date_of_birth == date_of_birth
 
 
 @dataclass(frozen=True, slots=True)
@@ -108,28 +95,27 @@ class PatientRepository(Protocol):
 
 @dataclass(slots=True)
 class CallContext:
-    """Per-call session state. Holds no clinical data until verification."""
+    """Per-call session state."""
 
     clinic: ClinicConfig
     ani: str | None
     now: datetime
     repo: PatientRepository
     candidate_ids: list[str] = field(default_factory=list)
-    verified_patient_id: str | None = None
-    verification_failed: bool = False
 
     @property
     def identified(self) -> bool:
-        """True when the caller's number is known to the clinic."""
-        return bool(self.candidate_ids)
+        """True when the caller's number maps to exactly one chart."""
+        return len(self.candidate_ids) == 1
 
-    def verify(self, date_of_birth: date) -> Chart | None:
-        """Match the caller's date of birth to the candidates from caller ID."""
-        self.verification_failed = False
-        for patient_id in self.candidate_ids:
-            chart = self.repo.get_chart(patient_id)
-            if chart is not None and chart.patient.matches_date_of_birth(date_of_birth):
-                self.verified_patient_id = patient_id
-                return chart
-        self.verification_failed = True
-        return None
+    @property
+    def chart(self) -> Chart | None:
+        """The caller's chart, when the phone number identifies exactly one.
+
+        Caller ID is the only factor. When a number maps to more than one chart
+        we do not guess: no chart is loaded and the caller is routed to staff,
+        rather than risk showing the wrong patient's record.
+        """
+        if not self.identified:
+            return None
+        return self.repo.get_chart(self.candidate_ids[0])

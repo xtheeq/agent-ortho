@@ -1,6 +1,6 @@
-"""Tests for caller identification, verification, and hot context."""
+"""Tests for caller identification and hot context."""
 
-from datetime import date, datetime
+from datetime import datetime
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -50,45 +50,30 @@ def test_unknown_number_has_no_candidates(
     assert repo.find_patient_ids_by_phone("+919999999999") == []
 
 
-def test_verify_by_date_of_birth(repo: SyntheticPatientRepository) -> None:
-    call = _call(repo, "+919840000002")
-    chart = call.verify(date(1965, 7, 22))
-    assert chart is not None
-    assert chart.patient.id == "P002"
-    assert call.verified_patient_id == "P002"
-    assert call.verification_failed is False
-
-
-def test_verify_wrong_date_of_birth_fails(
+def test_chart_is_loaded_for_a_single_match(
     repo: SyntheticPatientRepository,
 ) -> None:
     call = _call(repo, "+919840000002")
-    assert call.verify(date(1965, 7, 23)) is None
-    assert call.verification_failed is True
-    assert call.verified_patient_id is None
+    assert call.identified is True
+    assert call.chart is not None
+    assert call.chart.patient.id == "P002"
 
 
-def test_verify_rejects_a_third_person_on_a_shared_number(
+def test_no_chart_when_the_number_is_shared(
     repo: SyntheticPatientRepository,
 ) -> None:
-    # P001 and P007 share this number; a date matching neither still fails.
+    # P001 and P007 share a number: we do not guess between them.
     call = _call(repo, "+919840000001")
-    assert call.verify(date(1970, 1, 1)) is None
-    assert call.verification_failed is True
+    assert call.identified is False
+    assert call.chart is None
 
 
-def test_shared_number_is_disambiguated_by_date_of_birth(
+def test_no_chart_when_the_number_is_unknown(
     repo: SyntheticPatientRepository,
 ) -> None:
-    call = _call(repo, "+919840000001")
-    chart = call.verify(date(1962, 12, 1))
-    assert chart is not None
-    assert chart.patient.id == "P007"
-
-
-def test_no_phi_before_verification(repo: SyntheticPatientRepository) -> None:
-    call = _call(repo, "+919840000002")
-    assert call.verified_patient_id is None
+    call = _call(repo, "+919999999999")
+    assert call.identified is False
+    assert call.chart is None
 
 
 @pytest.mark.parametrize(
@@ -139,8 +124,8 @@ def test_selected_person_resolves_to_their_candidates(
 ) -> None:
     # A person selected in the frontend resolves to their chart's phone, which
     # then goes through the same phone-to-candidates lookup as a real call.
-    patient_id = dev_patient_id(dev_room_name("P007"))
+    patient_id = dev_patient_id(dev_room_name("P002"))
     assert patient_id is not None
     chart = repo.get_chart(patient_id)
     assert chart is not None
-    assert set(repo.find_patient_ids_by_phone(chart.patient.phone)) == {"P001", "P007"}
+    assert repo.find_patient_ids_by_phone(chart.patient.phone) == ["P002"]
