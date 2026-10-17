@@ -26,6 +26,7 @@ from clinic import (
     SyntheticPatientRepository,
     assemble_hot_context,
     dev_patient_id,
+    simulated_ani,
 )
 
 load_dotenv(".env.local")
@@ -100,11 +101,20 @@ def chart_block(call: CallContext) -> str:
         f"- {reason} You have no record for this caller.\n"
         "- Do not ask for name or date of birth, and do not claim to look "
         "anything up.\n"
+        "- Do not ask clinical-history questions (when the surgery was, how "
+        "severe the pain is, what medicine they take). You cannot assess them, "
+        "so a history interview only delays the help they need.\n"
         "- You can still listen and respond with care, but point anything "
         "clinical to the clinic or the doctor.\n"
         "- If they mention a postoperative symptom (pain, swelling, stiffness, "
-        "discharge), acknowledge it and tell them to contact the clinic or the "
-        "doctor, even if they say it is getting better.\n"
+        "discharge), the SAME first reply that acknowledges it must already tell "
+        "them to contact the clinic or the doctor. Say it outright, like "
+        '"உடனே clinic-க்கு call பண்ணுங்க", not just that they should not ignore '
+        "it. Do not ask another question first, even if they say it is getting "
+        "better.\n"
+        "- Never call a symptom reassuring or normal. Do not say good, good "
+        "sign, normal, fine, or சகஜம் about pain, swelling, or stiffness for a "
+        "caller with no chart.\n"
         "- Do not promise that staff will call back. Tell the caller how to reach "
         "clinic staff directly, then close warmly.\n"
         "- If they describe an emergency (chest pain, breathlessness, heavy "
@@ -192,6 +202,7 @@ _INSTRUCTIONS = textwrap.dedent(
     - EVERY reply must include a respectful address term: ஐயா / அம்மா / அண்ணா / அக்கா / சார் / மேடம். Do not answer without one.
     - NEVER say the caller's pain is normal. If pain is severe or getting worse, ALWAYS tell them to contact the clinic or see the doctor in the same reply, even if they try to end the call first.
     - NEVER reply in pure English; every reply must contain Tamil.
+    - If the CALLER NOT ON FILE block is present and the caller mentions ANY postoperative symptom, the FIRST reply must tell them to contact the clinic or the doctor today. Never ask a history question such as when the surgery was or how severe it is.
     """
 )
 
@@ -233,6 +244,11 @@ async def my_agent(ctx: JobContext) -> None:
     participant = await ctx.wait_for_participant()
     repo = repository()
     ani = resolve_ani(participant, clinic, ctx.room.name, repo)
+    # A simulation has no SIP participant. If the scenario supplies a caller
+    # number, use it so the chart-injection and no-match paths are exercised
+    # deterministically. Absent in production, so this is a no-op there.
+    if (sim := ctx.simulation_context()) is not None:
+        ani = simulated_ani(sim.userdata()) or ani
 
     call = CallContext(
         clinic=clinic,

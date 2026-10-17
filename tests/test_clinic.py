@@ -12,6 +12,7 @@ from clinic import (
     assemble_hot_context,
     dev_patient_id,
     dev_room_name,
+    simulated_ani,
 )
 
 IST = ZoneInfo("Asia/Kolkata")
@@ -129,3 +130,17 @@ def test_selected_person_resolves_to_their_candidates(
     chart = repo.get_chart(patient_id)
     assert chart is not None
     assert repo.find_patient_ids_by_phone(chart.patient.phone) == ["P002"]
+
+
+def test_simulation_userdata_supplies_the_caller_number() -> None:
+    assert simulated_ani({"caller_number": "+919840000002"}) == "+919840000002"
+    # Scenario userdata usually carries more than the caller number.
+    assert simulated_ani({"caller_number": "+91", "expected_state": {}}) == "+91"
+
+
+def test_simulation_userdata_absent_or_empty_yields_no_number() -> None:
+    assert simulated_ani(None) is None
+    assert simulated_ani({}) is None
+    assert simulated_ani({"other": "value"}) is None
+    assert simulated_ani({"caller_number": ""}) is None
+    assert simulated_ani({"caller_number": 42}) is None

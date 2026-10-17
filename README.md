@@ -78,8 +78,11 @@ lk agent simulate text --scenarios scenarios.yaml
 ```
 
 The [`Simulations`](.github/workflows/simulations.yml) workflow runs the same
-file on every merge to `main`. For turn-by-turn checks, use the
-[agent debugger](https://docs.livekit.io/testing/debugger/):
+file on every merge to `main`. A scenario can pin the caller by passing
+`caller_number` in its `userdata`; the agent reads it through
+`ctx.simulation_context()`, so the chart-injection, not-on-file, and
+shared-number paths are exercised deterministically. For turn-by-turn checks,
+use the [agent debugger](https://docs.livekit.io/testing/debugger/):
 
 ```console
 lk agent debugger start
@@ -118,4 +121,5 @@ single boundary that an HIS client replaces later. Still unbuilt from
 [`PLAN.md`](PLAN.md): the recall floor, tickets, and the HIS bridge. The open
 risk is Tamil/Tanglish quality on Grok Voice 3.0, which xAI does not list as a
 supported language; it is validated by listening and by the scenarios in
-[`scenarios.yaml`](scenarios.yaml).
+[`scenarios.yaml`](scenarios.yaml), which now cover language, empathy, safety,
+chart injection, not-on-file, and shared-number hand-off.
