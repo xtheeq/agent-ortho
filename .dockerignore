@@ -7,6 +7,9 @@ evals/
 # Frontend (separate web app; not part of the agent image)
 frontend/
 
+# Local reference clones
+references/
+
 # Python bytecode and artifacts
 __pycache__/
 *.py[cod]
