@@ -122,19 +122,23 @@ async def my_agent(ctx: JobContext) -> None:
         llm=inference.RealtimeModel(
             model=GROK_MODEL,
             voice=GROK_VOICE,
-            # Grok's built-in server VAD with natural barge-in.
+            # Grok's built-in server VAD. threshold 0.7 is less sensitive, which
+            # suits noisy phone audio better than the 0.5 default; a 500 ms
+            # silence window gives elderly patients room to pause mid-sentence
+            # instead of being cut off at the 200 ms default.
             turn_detection=ServerVad(
                 type="server_vad",
-                threshold=0.5,
+                threshold=0.7,
                 prefix_padding_ms=300,
-                silence_duration_ms=200,
+                silence_duration_ms=500,
                 create_response=True,
                 interrupt_response=True,
             ),
         ),
-        # The realtime model handles turns through its server VAD. Disable the
-        # pipeline TurnDetector, which otherwise requires a separate VAD model.
-        turn_handling=TurnHandlingOptions(turn_detection=None),
+        # Realtime models use their own server-side turn detection. "realtime_llm"
+        # is the documented mode for this; None would disable turn detection
+        # instead of using the model's.
+        turn_handling=TurnHandlingOptions(turn_detection="realtime_llm"),
     )
 
     await session.start(
