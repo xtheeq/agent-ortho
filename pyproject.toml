@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "agent-starter-python"
+name = "agent-ortho"
 version = "1.0.0"
-description = "Simple voice AI assistant built with LiveKit Agents for Python"
+description = "Tamil/Tanglish post-op orthopaedic follow-up voice agent (LiveKit Agents + Grok Voice 3.0)"
 requires-python = ">=3.10, <3.15"
 
 dependencies = [
@@ -40,11 +40,13 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 pythonpath = ["src"]
 testpaths = ["tests"]
-norecursedirs = ["references", ".venv", "frontend", "node_modules"]
+norecursedirs = ["references", ".venv", "frontend", "node_modules", ".agents"]
 
 [tool.ruff]
 line-length = 88
-target-version = "py39"
+target-version = "py310"
+# Vendored coding-agent skills and local reference clones are not our source.
+extend-exclude = [".agents", "references"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "N", "B", "A", "C4", "UP", "SIM", "RUF"]

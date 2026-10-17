@@ -13,7 +13,7 @@ resolution-markers = [
 constraints = [{ name = "yarl", specifier = "<1.24" }]
 
 [[package]]
-name = "agent-starter-python"
+name = "agent-ortho"
 version = "1.0.0"
 source = { editable = "." }
 dependencies = [

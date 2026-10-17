@@ -55,6 +55,8 @@ CONTRIBUTING.md
 LICENSE
 
 # Coding agent files
+.agents/
+skills-lock.json
 .claude/
 .codex/
 .cursor/
