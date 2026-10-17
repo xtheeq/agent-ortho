@@ -1,9 +1,9 @@
 patient_id,full_name,name_latin,phone,date_of_birth,language,allergies,flags,procedure,side,surgery_date,surgeon,last_visit,open_tickets,last_call_outcome
 P001,முருகேசன்,Murugesan;Murusegan,+919840000001,1958-03-12,ta-IN,penicillin,diabetes,total_knee_replacement,right,2026-10-10,Dr. Ramesh,2026-10-14,,doing well
 P002,லக்ஷ்மி,Lakshmi;Laxmi,+919840000002,1965-07-22,ta-IN,,,total_knee_replacement,left,2026-10-14,Dr. Ramesh,,,
-P003,கார்த்திக்,Karthik;Karthick,+919840000003,1990-11-05,ta-IN,,,acl_reconstruction,right,2026-10-03,Dr. Suresh,2026-10-10,,,
+P003,கார்த்திக்,Karthik;Karthick,+919840000003,1990-11-05,ta-IN,,,acl_reconstruction,right,2026-10-03,Dr. Suresh,2026-10-10,,
 P004,அனிதா,Anitha;Anita,+919840000004,1979-01-30,ta-IN,sulfa,anticoagulant,knee_arthroscopy,left,2026-10-07,Dr. Suresh,,,
 P005,செல்வம்,Selvam,+919840000005,1950-09-18,ta-IN,,diabetes;anticoagulant,meniscus_repair,right,2026-10-10,Dr. Ramesh,,,
-P006,பிரியா,Priya,+919840000006,1988-05-14,ta-IN,,,total_knee_replacement,left,2026-09-20,Dr. Ramesh,2026-09-28,,,
+P006,பிரியா,Priya,+919840000006,1988-05-14,ta-IN,,,total_knee_replacement,left,2026-09-20,Dr. Ramesh,2026-09-28,,
 P007,கமலா,Kamala;Kamla,+919840000001,1962-12-01,ta-IN,,diabetes,total_knee_replacement,right,2026-10-08,Dr. Ramesh,,,
 P008,ராஜேந்திரன்,Rajendran,+919840000008,1972-06-25,ta-IN,latex,,knee_arthroscopy,right,2026-10-12,Dr. Suresh,,ticket-1042;follow-up-call,
