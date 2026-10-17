@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "livekit-docs": {
+      "url": "https://docs.livekit.io/mcp",
+      "description": "LiveKit documentation: Agents SDK, telephony/SIP, plugins (incl. xAI Grok Voice), changelogs, GitHub code search, LiveKit Cloud pricing"
+    }
+  }
+}
