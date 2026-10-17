@@ -12,7 +12,7 @@ import "@livekit/components-styles";
 import demoPatients from "./demo-patients.json";
 
 // LiveKit Cloud -> Project -> Settings -> Development token server -> Token server ID.
-// The development token server is for testing only; see the README for production.
+// Set as a build-time environment variable (VITE_LIVEKIT_TOKEN_SERVER_ID).
 const TOKEN_SERVER_ID = import.meta.env.VITE_LIVEKIT_TOKEN_SERVER_ID as
   | string
   | undefined;
@@ -38,8 +38,8 @@ export default function App() {
         <div className="card">
           <h1>Agent-Ortho</h1>
           <p>
-            Set <code>VITE_LIVEKIT_TOKEN_SERVER_ID</code> in{" "}
-            <code>frontend/.env.local</code> (copy <code>.env.example</code>).
+            Set <code>VITE_LIVEKIT_TOKEN_SERVER_ID</code> at build time (Cloudflare
+            environment variable, or <code>frontend/.env.local</code> locally).
           </p>
           <p>
             Find it in LiveKit Cloud under Project &rarr; Settings &rarr;

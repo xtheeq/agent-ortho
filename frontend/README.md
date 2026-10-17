@@ -1,64 +1,71 @@
 # Agent-Ortho frontend
 
-A minimal React (Vite) frontend that connects to the deployed Agent-Ortho voice
-agent using LiveKit's own components. It starts a session, dispatches the agent
-by name, and renders an agent-state view with a control bar — no custom WebRTC
-code.
+A Vite + React app that connects to the deployed Agent-Ortho voice agent using
+LiveKit's own components. It is a **static build** — no Worker script, no
+backend.
 
 ## How it works
 
-- `useSession(tokenSource, { agentName: "agent-ortho" })` fetches a token, joins
-  a room, and dispatches the deployed agent. The agent registers itself with
-  `@server.rtc_session(agent_name="agent-ortho")`, which requires **explicit
-  dispatch**, so the frontend must name it.
-- `SessionProvider`, `useAgent`, `ControlBar`, `BarVisualizer`, and
-  `RoomAudioRenderer` come from `@livekit/components-react`.
-- Tokens come from LiveKit Cloud's **development token server**.
+- `TokenSource.developmentTokenServer(...)` fetches a token from LiveKit Cloud,
+  so `useSession` connects and dispatches the agent.
+- A dev caller picker starts a session in a `dev-<patient_id>` room. The agent
+  resolves that to the same phone → candidates → verification path as a real
+  call.
+- The picker list is generated from the agent's seed:
+  `uv run python scripts/export_demo_patients.py`.
 
-## Setup
+## Local development
 
 ```console
 cd frontend
 npm install
-cp .env.example .env.local
+cp .env.example .env.local   # paste the token server ID
+npm run dev
 ```
 
-In LiveKit Cloud: **Project → Settings → Development token server** → enable it,
-then copy the **Token server ID** into `VITE_LIVEKIT_TOKEN_SERVER_ID` in
-`.env.local`. `VITE_LIVEKIT_AGENT_NAME` defaults to `agent-ortho`.
+## Deploy to Cloudflare
 
-## Run
+Cloudflare now directs new static sites to **Workers Static Assets** (Pages is
+the legacy path). This app needs no Worker code — just a minimal
+`wrangler.jsonc`, which declares the Worker name, a compatibility date, and
+`assets.directory: ./dist` with SPA fallback.
 
-```console
-npm run dev      # http://localhost:5173
-npm run build    # type-check + production bundle into dist/
-```
+Enable the token server first: **LiveKit Cloud → Project → Settings →
+Development token server**, turn it on, copy the **Token server ID**.
 
-Open the app, allow the microphone, and the agent joins and greets in Tanglish.
+Then in Cloudflare: **Workers & Pages → Create → Workers → Connect to Git**, pick
+this repo, and set:
 
-## Selecting a caller (dev only)
+| Setting | Value |
+| --- | --- |
+| Root directory | `frontend` |
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` (the default) |
+| Environment variable | `VITE_LIVEKIT_TOKEN_SERVER_ID=<token server id>` — add it for **both Production and Preview** |
 
-In production the caller is identified by their phone number. For testing there
-is a picker of synthetic patients. Selecting one starts a session in a
-`dev-<patient_id>` room; the agent resolves that to the same
-phone → candidates → verification path a real call takes.
+The committed `wrangler.jsonc` names the Worker **`agent-ortho`**. That name
+must match the Worker your custom domain points at — `wrangler deploy` will
+otherwise create or target a different Worker. Committing this file also stops
+`wrangler deploy` from running its interactive Vite auto-setup on every build.
+The token server ID is baked into the bundle at build time, so changing it needs
+a new deploy.
 
-The list is generated from the seed CSV:
+> The repo root is the Python agent, so the **root directory must be
+> `frontend`**.
 
-```console
-uv run python scripts/export_demo_patients.py
-```
+<details>
+<summary>Cloudflare Pages (legacy)</summary>
 
-## Production note
+Pages still works, but Cloudflare no longer recommends it for new projects.
+If you use it: root directory `frontend`, build command `npm run build`, build
+output directory `dist`, and the same environment variable.
 
-The development token server is **testing only** — any client can request a
-token with any permissions. For production, replace it with a token endpoint
-that authenticates users and mints tokens server-side, including the agent
-dispatch:
+</details>
 
-```ts
-const tokenSource = TokenSource.endpoint("/api/token");
-const session = useSession(tokenSource, { agentName: "agent-ortho" });
-```
+## Security
 
-See the [endpoint token generation guide](https://docs.livekit.io/frontends/build/authentication/endpoint/).
+The development token server is for **testing only** — any client can mint a
+token with any permissions. Fine for a demo. Before this is public or
+patient-facing, replace it with a real token endpoint that authenticates users
+and has a rate limit (LiveKit's [endpoint token
+generation](https://docs.livekit.io/frontends/build/authentication/endpoint/)).
