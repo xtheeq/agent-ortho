@@ -1,7 +1,7 @@
 import logging
 import os
 import textwrap
-from datetime import datetime
+from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 from dotenv import load_dotenv
@@ -29,7 +29,6 @@ from clinic import (
     SyntheticPatientRepository,
     assemble_hot_context,
     dev_patient_id,
-    parse_spoken_date,
 )
 
 load_dotenv(".env.local")
@@ -177,7 +176,7 @@ _INSTRUCTIONS = textwrap.dedent(
     - If CALL STATE says the number is on file: greet warmly, ask for the caller's date of birth once, then call verify_caller.
     - If verification fails: ask them to check the date of birth once. Do not guess, do not hint at whose chart it might be, and do not retry endlessly. If it still fails, end warmly.
     - If CALL STATE says the number is NOT on file: do not ask for a date of birth, do not call verify_caller, and do not claim to look anything up. You can still listen with care and point them to the clinic or the doctor.
-    - Dates of birth: callers say them day-month-year (Indian order). If the day and the month are both 12 or below, say the date back in words and confirm before calling verify_caller.
+    - Dates of birth: callers say them day-month-year (Indian order). Pass the date to verify_caller as YYYY-MM-DD.
     - If the caller cannot give their date of birth, do not dead-end: point them to clinic staff or ask them to keep their discharge or appointment note handy.
     - NEVER promise that staff will call the caller back. Only tell them how to reach the clinic.
 
@@ -229,20 +228,18 @@ class Assistant(Agent):
         """Verify the caller by matching their date of birth to the chart on file
         for their phone number.
 
-        Call this only after the caller has given their date of birth. Pass it as
-        YYYY-MM-DD when you can; other common forms are accepted. On success it
-        returns the caller's chart summary; after that you may discuss it. On
+        Call this only after the caller has given their date of birth. On success
+        it returns the caller's chart summary; after that you may discuss it. On
         failure it returns guidance — do not ask more than once more.
 
         Args:
-            date_of_birth: Date of birth, ideally YYYY-MM-DD.
+            date_of_birth: Date of birth in YYYY-MM-DD format.
         """
         try:
-            born = parse_spoken_date(date_of_birth)
+            born = date.fromisoformat(date_of_birth)
         except ValueError as error:
             raise ToolError(
-                "Could not read that date of birth. Ask the caller for the day, "
-                "month and year, then pass it as YYYY-MM-DD."
+                "date_of_birth must be a real date in YYYY-MM-DD format"
             ) from error
 
         chart = context.userdata.verify(born)

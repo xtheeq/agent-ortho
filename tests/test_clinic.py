@@ -12,7 +12,6 @@ from clinic import (
     assemble_hot_context,
     dev_patient_id,
     dev_room_name,
-    parse_spoken_date,
 )
 
 IST = ZoneInfo("Asia/Kolkata")
@@ -145,34 +144,3 @@ def test_selected_person_resolves_to_their_candidates(
     chart = repo.get_chart(patient_id)
     assert chart is not None
     assert set(repo.find_patient_ids_by_phone(chart.patient.phone)) == {"P001", "P007"}
-
-
-@pytest.mark.parametrize(
-    "spoken",
-    [
-        "1958-03-12",
-        "1958-3-12",
-        "12-03-1958",
-        "12/3/1958",
-        "12 3 1958",
-        "12 March 1958",
-        "12 மார்ச் 1958",
-        "March 12, 1958",
-        "12-3-58",
-        "12th March 1958",
-    ],
-)
-def test_parse_spoken_date_accepts_common_forms(spoken: str) -> None:
-    assert parse_spoken_date(spoken, today=date(2026, 10, 17)) == date(1958, 3, 12)
-
-
-def test_parse_spoken_date_is_day_first_when_ambiguous() -> None:
-    # 1/12/1962 is read as 1 December 1962 (Indian order), not 12 January.
-    assert parse_spoken_date("1/12/1962", today=date(2026, 10, 17)) == date(1962, 12, 1)
-    assert parse_spoken_date("3/12/1962", today=date(2026, 10, 17)) == date(1962, 12, 3)
-
-
-def test_parse_spoken_date_rejects_nonsense() -> None:
-    for bad in ("", "next Tuesday", "31-02-1958", "1858-01-01"):
-        with pytest.raises(ValueError):
-            parse_spoken_date(bad, today=date(2026, 10, 17))
