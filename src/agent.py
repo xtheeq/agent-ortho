@@ -67,9 +67,16 @@ class Assistant(Agent):
         )
 
     async def on_enter(self) -> None:
-        await self.session.generate_reply(
-            instructions=greeting_instructions(has_chart=self._has_chart)
-        )
+        try:
+            await self.session.generate_reply(
+                instructions=greeting_instructions(has_chart=self._has_chart)
+            )
+        except RuntimeError as exc:
+            # The caller can hang up before the greeting is generated; the
+            # session is closing, so there is no one to greet.
+            if "is closing" not in str(exc):
+                raise
+            logger.debug("skipped greeting: session already closing")
 
 
 server = AgentServer()
