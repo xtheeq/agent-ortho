@@ -139,11 +139,12 @@ inbound/outbound call (Exotel SIP → LiveKit room)
   │            dispatch-rule metadata is inherited by every SIP participant
   │            it creates → inject clinic/line/surgeon BEFORE the agent speaks
   │            ANI → ranked candidate patients            (never assume match)
-  │            2-factor verify: name + DOB / last-visit / which-knee
-  │            caregiver proxy path + relationship record
-  │            ── no PHI before verified ──
+  │            ── implemented v1: caller ID only ──
+  │            exactly one match → inject that chart; no DOB gate
+  │            [planned] 2-factor verify: name + DOB / last-visit / which-knee
+  │            [planned] caregiver proxy path + relationship record
   │
-  │            NO MATCH / verify fails / verification declined
+  │            NO MATCH / shared number (v1) or verify failure (later)
   │              → WARM HAND-OFF to front desk. v1 does not serve new
   │                patients: no lead capture, no enquiry flow, no booking.
   │                Log the hand-off (measures out-of-scope volume).

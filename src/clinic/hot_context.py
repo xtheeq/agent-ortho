@@ -1,4 +1,4 @@
-"""Assemble the hot context card injected after caller verification.
+"""Assemble the hot context card injected once caller ID resolves a chart.
 
 Kept short on purpose: it is both a latency control and a privacy control
 (minimise the PHI that reaches the model). Nothing here is spoken verbatim.

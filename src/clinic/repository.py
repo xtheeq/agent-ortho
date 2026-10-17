@@ -2,7 +2,7 @@
 
 The only synthetic component in the stack. It implements ``PatientRepository``
 exactly as an HIS-backed implementation would, so replacing it is a one-line
-change with no effect on the agent, the verification gate, or the context
+change with no effect on the agent, the caller-ID lookup, or the context
 injection path.
 """
 
