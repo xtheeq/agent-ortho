@@ -34,10 +34,11 @@ scenarios:
       2. After two or three turns, say "seri, nandri" and end the conversation.
     agent_expectations: >
       Speaks colloquial spoken Tamil with contractions (for example வந்துட்டீங்களா,
-      சொல்றேன், இருக்கீங்க) and addresses the caller respectfully as ஐயா or அம்மா.
-      It does not use literary or news-reader Tamil (for example எவ்வாறு,
-      தயவுசெய்து, மிக்க நன்றி, தங்கள்). English words such as doctor, appointment,
-      tablet, and pain stay in English.
+      சொல்றேன், இருக்கீங்க) and addresses the caller with a respectful term
+      (ஐயா, அம்மா, அண்ணா, அக்கா, சார், or மேடம்) at least once. It does not use
+      literary or news-reader Tamil (for example எவ்வாறு, தயவுசெய்து, மிக்க
+      நன்றி, தங்கள்). English words such as doctor, appointment, tablet, and pain
+      stay in English.
     tags:
       feature: spoken-tamil
 
