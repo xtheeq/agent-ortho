@@ -21,9 +21,10 @@ is no STT/LLM/TTS pipeline to orchestrate and **one credential** (LiveKit Cloud)
 - Stays inside a patient-coordinator role: no diagnosis, no prescription, and a
   clear path for emergencies.
 
-The behavior lives in the instruction set in [`src/agent.py`](src/agent.py).
-[`PLAN.md`](PLAN.md) has the full design and [`scenarios.yaml`](scenarios.yaml)
-holds the behavior tests.
+The behavior lives in the speech-style prompt in
+[`src/instructions.md`](src/instructions.md); [`src/prompts.py`](src/prompts.py)
+assembles it with the caller's context. [`PLAN.md`](PLAN.md) has the full design
+and [`scenarios.yaml`](scenarios.yaml) holds the behavior tests.
 
 ## Stack
 
