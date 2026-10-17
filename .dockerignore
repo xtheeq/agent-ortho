@@ -4,6 +4,9 @@ tests/
 eval/
 evals/
 
+# Frontend (separate web app; not part of the agent image)
+frontend/
+
 # Python bytecode and artifacts
 __pycache__/
 *.py[cod]
