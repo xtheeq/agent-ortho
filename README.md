@@ -117,8 +117,9 @@ guidance before the agent speaks. There is no identity-verification step —
 caller ID alone identifies the patient, and when a number matches more than one
 record no chart is loaded and the caller is routed to staff.
 
-The repository behind that is `src/clinic/` with synthetic fixtures; it is the
-single boundary that an HIS client replaces later. Still unbuilt from
+The patient data lives in `src/clinic.py`, backed by the synthetic
+`src/data/patients.csv`; `find_patients()` and `phone_for_patient()` are the
+only boundary an HIS client replaces later. Still unbuilt from
 [`PLAN.md`](PLAN.md): the recall floor, tickets, and the HIS bridge. The open
 risk is Tamil/Tanglish quality on Grok Voice 3.0, which xAI does not list as a
 supported language; it is validated by listening and by the scenarios in

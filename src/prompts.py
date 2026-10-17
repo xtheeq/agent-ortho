@@ -8,9 +8,10 @@ of text the model sees has one home.
 
 from __future__ import annotations
 
+from datetime import datetime
 from pathlib import Path
 
-from clinic import CallContext, assemble_hot_context
+from clinic import Patient, hot_context
 
 # Read once at import, next to this module. Deploys run from the source tree
 # (uv installs the project editable and the Dockerfile copies ``src/``), so the
@@ -20,24 +21,23 @@ SYSTEM_INSTRUCTIONS = (Path(__file__).with_name("instructions.md")).read_text(
 )
 
 
-def chart_block(call: CallContext) -> str:
+def chart_block(patient: Patient | None, *, ambiguous: bool, now: datetime) -> str:
     """Inject the caller's chart, or the no-record guidance.
 
     Caller ID resolved the chart before the agent spoke; there is no
     verification step. The model must never contradict this block.
     """
-    chart = call.chart
-    if chart is not None:
+    if patient is not None:
         return (
             "## CALLER ON FILE (authoritative)\n"
-            f"{assemble_hot_context(chart, now=call.now)}\n"
+            f"{hot_context(patient, now)}\n"
             "- You already know this patient. Do NOT ask them to confirm who they "
             "are, and do not ask for a date of birth.\n"
             "- Use only what is in the chart above; never invent details."
         )
     reason = (
         "This number matches more than one record, so no record was loaded."
-        if len(call.candidate_ids) > 1
+        if ambiguous
         else "This number is not on file."
     )
     return (
@@ -66,9 +66,13 @@ def chart_block(call: CallContext) -> str:
     )
 
 
-def assistant_instructions(call: CallContext) -> str:
+def assistant_instructions(
+    patient: Patient | None, *, ambiguous: bool, now: datetime
+) -> str:
     """The full system prompt: style rules plus this caller's context."""
-    return f"{SYSTEM_INSTRUCTIONS}\n\n{chart_block(call)}"
+    return (
+        f"{SYSTEM_INSTRUCTIONS}\n\n{chart_block(patient, ambiguous=ambiguous, now=now)}"
+    )
 
 
 def greeting_instructions(*, has_chart: bool) -> str:

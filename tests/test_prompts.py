@@ -3,9 +3,7 @@
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-import pytest
-
-from clinic import CallContext, ClinicConfig, SyntheticPatientRepository
+from clinic import find_patients
 from prompts import (
     SYSTEM_INSTRUCTIONS,
     assistant_instructions,
@@ -17,19 +15,10 @@ IST = ZoneInfo("Asia/Kolkata")
 NOW = datetime(2026, 10, 17, 10, 0, tzinfo=IST)
 
 
-@pytest.fixture
-def repo() -> SyntheticPatientRepository:
-    return SyntheticPatientRepository.from_csv()
-
-
-def _call(repo: SyntheticPatientRepository, ani: str) -> CallContext:
-    return CallContext(
-        clinic=ClinicConfig(),
-        ani=ani,
-        now=NOW,
-        repo=repo,
-        candidate_ids=repo.find_patient_ids_by_phone(ani),
-    )
+def _one(phone: str):
+    matches = find_patients(phone)
+    assert len(matches) == 1
+    return matches[0]
 
 
 def test_system_instructions_are_loaded_from_markdown() -> None:
@@ -39,29 +28,22 @@ def test_system_instructions_are_loaded_from_markdown() -> None:
     assert "\\n" not in SYSTEM_INSTRUCTIONS
 
 
-def test_assistant_instructions_append_the_chart(
-    repo: SyntheticPatientRepository,
-) -> None:
-    text = assistant_instructions(_call(repo, "+919840000002"))
+def test_assistant_instructions_append_the_chart() -> None:
+    text = assistant_instructions(_one("+919840000002"), ambiguous=False, now=NOW)
     assert text.startswith(SYSTEM_INSTRUCTIONS)
     assert "## CALLER ON FILE (authoritative)" in text
     assert "லக்ஷ்மி" in text  # P002's name, injected from the chart
     assert "post-op day" in text
 
 
-def test_assistant_instructions_without_a_chart(
-    repo: SyntheticPatientRepository,
-) -> None:
-    text = assistant_instructions(_call(repo, "+919999999999"))
+def test_assistant_instructions_without_a_chart() -> None:
+    text = assistant_instructions(None, ambiguous=False, now=NOW)
     assert "## CALLER NOT ON FILE (authoritative)" in text
     assert "This number is not on file." in text
 
 
-def test_shared_number_explains_why_no_chart(
-    repo: SyntheticPatientRepository,
-) -> None:
-    text = chart_block(_call(repo, "+919840000001"))
-    assert "matches more than one record" in text
+def test_shared_number_explains_why_no_chart() -> None:
+    assert "matches more than one record" in chart_block(None, ambiguous=True, now=NOW)
 
 
 def test_greetings_differ_by_caller_state() -> None:

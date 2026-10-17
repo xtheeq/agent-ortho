@@ -1,4 +1,4 @@
-"""Tests for caller identification and hot context."""
+"""Tests for patient lookup and hot context."""
 
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -6,141 +6,69 @@ from zoneinfo import ZoneInfo
 import pytest
 
 from clinic import (
-    CallContext,
-    ClinicConfig,
-    SyntheticPatientRepository,
-    assemble_hot_context,
-    dev_patient_id,
     dev_room_name,
-    simulated_ani,
+    dev_room_patient,
+    find_patients,
+    hot_context,
+    phone_for_patient,
+    simulated_caller,
 )
 
 IST = ZoneInfo("Asia/Kolkata")
 NOW = datetime(2026, 10, 17, 10, 0, tzinfo=IST)
 
 
-@pytest.fixture
-def repo() -> SyntheticPatientRepository:
-    return SyntheticPatientRepository.from_csv()
+def test_phone_lookup_normalises_format() -> None:
+    assert [p.id for p in find_patients("+91 98400 00003")] == ["P003"]
+    assert [p.id for p in find_patients("9840000003")] == ["P003"]
 
 
-def _call(repo: SyntheticPatientRepository, ani: str) -> CallContext:
-    return CallContext(
-        clinic=ClinicConfig(),
-        ani=ani,
-        now=NOW,
-        repo=repo,
-        candidate_ids=repo.find_patient_ids_by_phone(ani),
-    )
+def test_shared_number_returns_all_candidates() -> None:
+    assert {p.id for p in find_patients("+919840000001")} == {"P001", "P007"}
 
 
-def test_phone_lookup_normalises_format(repo: SyntheticPatientRepository) -> None:
-    assert repo.find_patient_ids_by_phone("+91 98400 00003") == ["P003"]
-    assert repo.find_patient_ids_by_phone("9840000003") == ["P003"]
+def test_unknown_or_missing_number_has_no_candidates() -> None:
+    assert find_patients("+919999999999") == []
+    assert find_patients(None) == []
 
 
-def test_shared_number_returns_all_candidates(
-    repo: SyntheticPatientRepository,
-) -> None:
-    assert set(repo.find_patient_ids_by_phone("+919840000001")) == {"P001", "P007"}
-
-
-def test_unknown_number_has_no_candidates(
-    repo: SyntheticPatientRepository,
-) -> None:
-    assert repo.find_patient_ids_by_phone("+919999999999") == []
-
-
-def test_chart_is_loaded_for_a_single_match(
-    repo: SyntheticPatientRepository,
-) -> None:
-    call = _call(repo, "+919840000002")
-    assert call.identified is True
-    assert call.chart is not None
-    assert call.chart.patient.id == "P002"
-
-
-def test_no_chart_when_the_number_is_shared(
-    repo: SyntheticPatientRepository,
-) -> None:
-    # P001 and P007 share a number: we do not guess between them.
-    call = _call(repo, "+919840000001")
-    assert call.identified is False
-    assert call.chart is None
-
-
-def test_no_chart_when_the_number_is_unknown(
-    repo: SyntheticPatientRepository,
-) -> None:
-    call = _call(repo, "+919999999999")
-    assert call.identified is False
-    assert call.chart is None
+def test_phone_for_patient() -> None:
+    assert phone_for_patient("P002") == "+919840000002"
+    assert phone_for_patient("P999") is None
 
 
 @pytest.mark.parametrize(
     ("patient_id", "day"),
     [("P002", 3), ("P001", 7), ("P003", 14)],
 )
-def test_post_op_day_is_computed(
-    repo: SyntheticPatientRepository, patient_id: str, day: int
-) -> None:
-    card = assemble_hot_context(repo.get_chart(patient_id), now=NOW)
-    assert f"post-op day {day}" in card
+def test_post_op_day_is_computed(patient_id: str, day: int) -> None:
+    phone = phone_for_patient(patient_id)
+    assert phone is not None
+    patient = find_patients(phone)[0]
+    assert f"post-op day {day}" in hot_context(patient, NOW)
 
 
-def test_hot_context_includes_modifiers_and_allergies(
-    repo: SyntheticPatientRepository,
-) -> None:
-    card = assemble_hot_context(repo.get_chart("P004"), now=NOW)
+def test_hot_context_includes_modifiers_and_allergies() -> None:
+    card = hot_context(find_patients("+919840000004")[0], NOW)
     assert "blood thinners" in card  # anticoagulant modifier
     assert "sulfa" in card
 
 
-def test_hot_context_is_bounded(repo: SyntheticPatientRepository) -> None:
-    card = assemble_hot_context(repo.get_chart("P005"), now=NOW)
-    assert len(card.split()) < 200
-
-
-def test_clinic_config_parses_dispatch_metadata() -> None:
-    config = ClinicConfig.from_metadata(
-        '{"clinic_id": "ortho-2", "line": "inbound", "dev_ani": "+919840000001"}'
-    )
-    assert config.clinic_id == "ortho-2"
-    assert config.dev_ani == "+919840000001"
-
-
-def test_clinic_config_tolerates_missing_or_bad_metadata() -> None:
-    assert ClinicConfig.from_metadata(None).clinic_id == "ortho-chennai"
-    assert ClinicConfig.from_metadata("not json").clinic_id == "ortho-chennai"
+def test_hot_context_is_bounded() -> None:
+    assert len(hot_context(find_patients("+919840000005")[0], NOW).split()) < 200
 
 
 def test_dev_room_name_roundtrip() -> None:
-    assert dev_patient_id(dev_room_name("P001")) == "P001"
-    assert dev_patient_id("call-abc") is None
-    assert dev_patient_id("dev-") is None
+    assert dev_room_patient(dev_room_name("P001")) == "P001"
+    assert dev_room_patient("call-abc") is None
+    assert dev_room_patient("dev-") is None
 
 
-def test_selected_person_resolves_to_their_candidates(
-    repo: SyntheticPatientRepository,
-) -> None:
-    # A person selected in the frontend resolves to their chart's phone, which
-    # then goes through the same phone-to-candidates lookup as a real call.
-    patient_id = dev_patient_id(dev_room_name("P002"))
-    assert patient_id is not None
-    chart = repo.get_chart(patient_id)
-    assert chart is not None
-    assert repo.find_patient_ids_by_phone(chart.patient.phone) == ["P002"]
-
-
-def test_simulation_userdata_supplies_the_caller_number() -> None:
-    assert simulated_ani({"caller_number": "+919840000002"}) == "+919840000002"
-    # Scenario userdata usually carries more than the caller number.
-    assert simulated_ani({"caller_number": "+91", "expected_state": {}}) == "+91"
-
-
-def test_simulation_userdata_absent_or_empty_yields_no_number() -> None:
-    assert simulated_ani(None) is None
-    assert simulated_ani({}) is None
-    assert simulated_ani({"other": "value"}) is None
-    assert simulated_ani({"caller_number": ""}) is None
-    assert simulated_ani({"caller_number": 42}) is None
+def test_simulated_caller_from_userdata() -> None:
+    assert simulated_caller({"caller_number": "+919840000002"}) == "+919840000002"
+    assert simulated_caller({"caller_number": "+91", "expected_state": {}}) == "+91"
+    assert simulated_caller(None) is None
+    assert simulated_caller({}) is None
+    assert simulated_caller({"other": "value"}) is None
+    assert simulated_caller({"caller_number": ""}) is None
+    assert simulated_caller({"caller_number": 42}) is None

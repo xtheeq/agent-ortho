@@ -1,6 +1,6 @@
 """Export the synthetic seed to JSON for the frontend person picker.
 
-Run after editing ``src/clinic/data/patients.csv``::
+Run after editing ``src/data/patients.csv``::
 
     uv run python scripts/export_demo_patients.py
 
@@ -15,7 +15,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SEED = ROOT / "src" / "clinic" / "data" / "patients.csv"
+SEED = ROOT / "src" / "data" / "patients.csv"
 OUT = ROOT / "frontend" / "src" / "demo-patients.json"
 
 

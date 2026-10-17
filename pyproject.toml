@@ -26,14 +26,11 @@ dev = [
 # install on Python 3.11+. Remove this once upstream uploads the remaining wheels.
 constraint-dependencies = ["yarl<1.24"]
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.setuptools]
+py-modules = ["agent", "clinic", "prompts"]
 
 [tool.setuptools.package-dir]
 "" = "src"
-
-[tool.setuptools.package-data]
-clinic = ["data/*.csv"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
