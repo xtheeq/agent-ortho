@@ -80,6 +80,38 @@ def test_shared_number_verifies_the_right_person(
     assert chart.patient.id == "P007"
 
 
+def test_verify_accepts_latin_alias(repo: SyntheticPatientRepository) -> None:
+    # The chart holds Tamil script, but a caller (and ASR) may give Latin. The
+    # seed carries Latin aliases for exactly this.
+    call = _call(repo, "+919840000001", datetime(2026, 10, 17, 10, 0, tzinfo=IST))
+    chart = call.verify("Murugesan", date(1958, 3, 12))
+    assert chart is not None
+    assert chart.patient.id == "P001"
+
+
+def test_verify_accepts_fuzzy_latin_spelling(
+    repo: SyntheticPatientRepository,
+) -> None:
+    call = _call(repo, "+919840000001", datetime(2026, 10, 17, 10, 0, tzinfo=IST))
+    chart = call.verify("Murugeshan", date(1958, 3, 12))
+    assert chart is not None
+    assert chart.patient.id == "P001"
+
+
+def test_verify_requires_dob_even_with_alias(
+    repo: SyntheticPatientRepository,
+) -> None:
+    call = _call(repo, "+919840000001", datetime(2026, 10, 17, 10, 0, tzinfo=IST))
+    assert call.verify("Murugesan", date(1958, 3, 13)) is None
+    assert call.verification_failed is True
+
+
+def test_verify_rejects_a_different_person(repo: SyntheticPatientRepository) -> None:
+    call = _call(repo, "+919840000001", datetime(2026, 10, 17, 10, 0, tzinfo=IST))
+    assert call.verify("Suresh", date(1958, 3, 12)) is None
+    assert call.verification_failed is True
+
+
 def test_no_phi_before_verification(repo: SyntheticPatientRepository) -> None:
     call = _call(repo, "+919840000002", datetime(2026, 10, 17, 10, 0, tzinfo=IST))
     assert call.verified_patient_id is None

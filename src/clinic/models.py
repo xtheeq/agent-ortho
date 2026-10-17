@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import difflib
 import json
 from dataclasses import dataclass, field
 from datetime import date, datetime
@@ -70,16 +71,31 @@ class Patient:
     language: str = "ta-IN"
     allergies: tuple[str, ...] = ()
     flags: tuple[str, ...] = ()
+    # Latin-script spellings of full_name, for callers and ASR that do not use
+    # Tamil script. Production would use a transliteration service or a
+    # clinic-managed alias table instead.
+    name_aliases: tuple[str, ...] = ()
 
     def matches(self, full_name: str, date_of_birth: date) -> bool:
-        """Two-factor match. The name comparison is script- and order-tolerant.
+        """Two-factor match: date of birth exactly, name tolerantly.
 
-        Production should use transliteration-aware matching, since a caller may
-        give a Tamil name in Latin script while the chart holds Tamil script.
+        The name is compared against the chart name and every alias, exactly
+        first and then fuzzily, because a caller may give it in either script
+        and ASR is inconsistent.
         """
-        return self.date_of_birth == date_of_birth and _name_tokens(
-            self.full_name
-        ) == _name_tokens(full_name)
+        if self.date_of_birth != date_of_birth:
+            return False
+        candidate = _norm_name(full_name)
+        if not candidate:
+            return False
+        for known in (self.full_name, *self.name_aliases):
+            normalized = _norm_name(known)
+            if normalized == candidate:
+                return True
+            ratio = difflib.SequenceMatcher(None, normalized, candidate).ratio()
+            if ratio >= _NAME_MATCH_RATIO:
+                return True
+        return False
 
 
 @dataclass(frozen=True, slots=True)
@@ -132,5 +148,8 @@ class CallContext:
         return None
 
 
-def _name_tokens(name: str) -> frozenset[str]:
-    return frozenset(name.casefold().split())
+def _norm_name(name: str) -> str:
+    return " ".join(name.casefold().split())
+
+
+_NAME_MATCH_RATIO = 0.82

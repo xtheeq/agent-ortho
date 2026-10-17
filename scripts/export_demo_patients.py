@@ -27,6 +27,7 @@ def main() -> None:
         {
             "id": row["patient_id"],
             "name": row["full_name"],
+            "name_latin": (row.get("name_latin") or "").split(";")[0],
             "procedure": row.get("procedure", "").replace("_", " "),
             "side": row.get("side", ""),
             "surgery_date": row.get("surgery_date", ""),

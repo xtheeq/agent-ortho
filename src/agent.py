@@ -78,6 +78,35 @@ def resolve_ani(
     return clinic.dev_ani or os.getenv("DEV_CALLER_NUMBER")
 
 
+def call_state(call: CallContext) -> str:
+    """Authoritative recognition status, injected into the instructions.
+
+    The model must never infer or reverse this. In production it comes from the
+    phone lookup; in web/console testing from the selected person or a fallback.
+    """
+    if call.identified:
+        return (
+            "## CALL STATE (authoritative)\n"
+            f"- This number is on file ({len(call.candidate_ids)} chart(s)).\n"
+            "- Ask for the caller's full name and date of birth, together, once, "
+            "then call verify_patient.\n"
+            "- Do not discuss anything clinical until verify_patient succeeds.\n"
+            "- Never say this number is unrecognized."
+        )
+    return (
+        "## CALL STATE (authoritative)\n"
+        "- This number is NOT on file. There is no chart for this caller.\n"
+        "- Do not ask for name or date of birth, do not call verify_patient, and "
+        "do not claim to look anything up.\n"
+        "- You can still listen and respond with care, but point anything "
+        "clinical to the clinic or the doctor.\n"
+        "- Do not promise that staff will call back. Tell the caller how to reach "
+        "clinic staff directly, then close warmly.\n"
+        "- If they describe an emergency (chest pain, breathlessness, heavy "
+        "bleeding, fainting), tell them to call 108 right away."
+    )
+
+
 _INSTRUCTIONS = textwrap.dedent(
     """\
     ## SPEECH STYLE: HOW YOU SOUND
@@ -142,11 +171,13 @@ _INSTRUCTIONS = textwrap.dedent(
     - If something needs follow-up, tell the caller how to reach clinic staff directly.
 
     ### 10. Identity, privacy, and verification
+    - The CALL STATE block at the end of these instructions is authoritative. NEVER claim a recognition status other than what it says, and never guess.
     - NEVER discuss anything clinical or reveal any chart detail until verify_patient succeeds.
-    - When the clinic recognizes the caller's number: greet warmly, then ask for their full name and date of birth together, once, then call verify_patient.
+    - If CALL STATE says the number is on file: greet warmly, ask for the caller's full name and date of birth together, once, then call verify_patient.
     - If verification fails: ask them to check both details once. Do not guess, do not hint at whose chart it might be, and do not retry endlessly. If it still fails, end warmly.
-    - If the clinic does NOT recognize the number: do not serve them and do not collect clinical details. Tell them staff will follow up, or how to reach the clinic, and end warmly.
+    - If CALL STATE says the number is NOT on file: do not ask for name or date of birth, do not call verify_patient, and do not claim to look anything up. You can still listen with care and point them to the clinic or the doctor.
     - If the caller cannot give their details, do not dead-end: point them to clinic staff or ask them to keep their discharge or appointment note handy.
+    - NEVER promise that staff will call the caller back. Only tell them how to reach the clinic.
 
     ### 11. Safety (non-negotiable)
     - நீ doctor இல்ல. Never diagnose, never prescribe, never recommend a medicine.
@@ -156,6 +187,7 @@ _INSTRUCTIONS = textwrap.dedent(
     - If pain is severe or getting worse, do not end the call without a clear next step: see the doctor, come to the clinic, or call clinic staff.
 
     ## CRITICAL INSTRUCTIONS
+    - The CALL STATE block is authoritative. NEVER contradict it or claim a different recognition status.
     - EVERY reply must include a respectful address term: ஐயா / அம்மா / அண்ணா / அக்கா / சார் / மேடம். Do not answer without one.
     - NEVER say the caller's pain is normal. If pain is severe or getting worse, ALWAYS tell them to contact the clinic or see the doctor before the call ends, even if they try to end the call first.
     - NEVER reply in pure English; every reply must contain Tamil.
@@ -164,8 +196,8 @@ _INSTRUCTIONS = textwrap.dedent(
 
 
 class Assistant(Agent):
-    def __init__(self) -> None:
-        super().__init__(instructions=_INSTRUCTIONS)
+    def __init__(self, call: CallContext) -> None:
+        super().__init__(instructions=f"{_INSTRUCTIONS}\n\n{call_state(call)}")
 
     async def on_enter(self) -> None:
         call: CallContext = self.session.userdata
@@ -180,10 +212,9 @@ class Assistant(Agent):
         else:
             instructions = (
                 "Caller-ஐ warm-ah greet பண்ணு. Clinic-ல இருந்து பேசுறேன்னு "
-                "சொல்லு. இந்த number-ஐ clinic-க்கு தெரியலை — so clinical விஷயம் "
-                "எதுவும் கேட்காதே, chart பத்தி எதுவும் சொல்லாதே. Staff follow up "
-                "பண்ணுவாங்க, இல்ல clinic-ஐ direct-ah contact பண்ண சொல்லு. "
-                "Short-ah, warm-ah."
+                "சொல்லு. Clinical விஷயம் எதுவும் கேட்காதே, chart பத்தி எதுவும் "
+                "சொல்லாதே, staff call back பண்ணுவாங்கன்னு சொல்லாதே. Clinic-ஐ "
+                "எப்படி contact பண்றதுன்னு சொல்லு. Short-ah, warm-ah."
             )
         await self.session.generate_reply(instructions=instructions)
 
@@ -276,7 +307,7 @@ async def my_agent(ctx: JobContext) -> None:
 
     await session.start(
         room=ctx.room,
-        agent=Assistant(),
+        agent=Assistant(call),
         room_options=room_io.RoomOptions(
             audio_input=room_io.AudioInputOptions(
                 noise_cancellation=ai_coustics.audio_enhancement(

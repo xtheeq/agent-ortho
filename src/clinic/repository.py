@@ -58,6 +58,7 @@ def _chart_from_row(row: dict[str, str]) -> Chart:
         language=row.get("language") or "ta-IN",
         allergies=_split(row.get("allergies")),
         flags=_split(row.get("flags")),
+        name_aliases=_split(row.get("name_latin")),
     )
     return Chart(
         patient=patient,

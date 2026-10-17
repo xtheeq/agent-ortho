@@ -2,6 +2,7 @@
   {
     "id": "P001",
     "name": "முருகேசன்",
+    "name_latin": "Murugesan",
     "procedure": "total knee replacement",
     "side": "right",
     "surgery_date": "2026-10-10"
@@ -9,6 +10,7 @@
   {
     "id": "P002",
     "name": "லக்ஷ்மி",
+    "name_latin": "Lakshmi",
     "procedure": "total knee replacement",
     "side": "left",
     "surgery_date": "2026-10-14"
@@ -16,6 +18,7 @@
   {
     "id": "P003",
     "name": "கார்த்திக்",
+    "name_latin": "Karthik",
     "procedure": "acl reconstruction",
     "side": "right",
     "surgery_date": "2026-10-03"
@@ -23,6 +26,7 @@
   {
     "id": "P004",
     "name": "அனிதா",
+    "name_latin": "Anitha",
     "procedure": "knee arthroscopy",
     "side": "left",
     "surgery_date": "2026-10-07"
@@ -30,6 +34,7 @@
   {
     "id": "P005",
     "name": "செல்வம்",
+    "name_latin": "Selvam",
     "procedure": "meniscus repair",
     "side": "right",
     "surgery_date": "2026-10-10"
@@ -37,6 +42,7 @@
   {
     "id": "P006",
     "name": "பிரியா",
+    "name_latin": "Priya",
     "procedure": "total knee replacement",
     "side": "left",
     "surgery_date": "2026-09-20"
@@ -44,6 +50,7 @@
   {
     "id": "P007",
     "name": "கமலா",
+    "name_latin": "Kamala",
     "procedure": "total knee replacement",
     "side": "right",
     "surgery_date": "2026-10-08"
@@ -51,6 +58,7 @@
   {
     "id": "P008",
     "name": "ராஜேந்திரன்",
+    "name_latin": "Rajendran",
     "procedure": "knee arthroscopy",
     "side": "right",
     "surgery_date": "2026-10-12"

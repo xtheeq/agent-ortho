@@ -23,6 +23,7 @@ const AGENT_NAME = import.meta.env.VITE_LIVEKIT_AGENT_NAME ?? "agent-ortho";
 type DemoPatient = {
   id: string;
   name: string;
+  name_latin: string;
   procedure: string;
   side: string;
   surgery_date: string;
@@ -74,6 +75,7 @@ function PersonPicker() {
                 <span className="patient-meta">
                   {patient.procedure}
                   {patient.side ? ` · ${patient.side}` : ""} · {patient.id}
+                  {patient.name_latin ? ` · say "${patient.name_latin}"` : ""}
                 </span>
               </button>
             </li>
