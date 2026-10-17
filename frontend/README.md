@@ -36,6 +36,19 @@ npm run build    # type-check + production bundle into dist/
 
 Open the app, allow the microphone, and the agent joins and greets in Tanglish.
 
+## Selecting a caller (dev only)
+
+In production the caller is identified by their phone number. For testing there
+is a picker of synthetic patients. Selecting one starts a session in a
+`dev-<patient_id>` room; the agent resolves that to the same
+phone → candidates → verification path a real call takes.
+
+The list is generated from the seed CSV:
+
+```console
+uv run python scripts/export_demo_patients.py
+```
+
 ## Production note
 
 The development token server is **testing only** — any client can request a

@@ -30,7 +30,8 @@ body {
 
 .card {
   text-align: center;
-  max-width: 32rem;
+  max-width: 34rem;
+  width: 100%;
 }
 
 .card h1 {
@@ -42,8 +43,65 @@ body {
   text-transform: capitalize;
 }
 
+.hint {
+  opacity: 0.5;
+  font-size: 0.85rem;
+}
+
 code {
   background: rgba(127, 127, 127, 0.2);
   padding: 0.1rem 0.3rem;
   border-radius: 4px;
+}
+
+.patients {
+  list-style: none;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+  text-align: left;
+}
+
+.patients button {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid rgba(127, 127, 127, 0.35);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.patients button:hover {
+  border-color: rgba(127, 127, 127, 0.8);
+  background: rgba(127, 127, 127, 0.12);
+}
+
+.patient-name {
+  font-weight: 600;
+}
+
+.patient-meta {
+  font-size: 0.85rem;
+  opacity: 0.65;
+}
+
+.secondary {
+  padding: 0.5rem 1rem;
+  border: 1px solid rgba(127, 127, 127, 0.4);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.secondary:hover {
+  background: rgba(127, 127, 127, 0.15);
 }

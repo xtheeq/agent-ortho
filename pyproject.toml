@@ -32,9 +32,15 @@ where = ["src"]
 [tool.setuptools.package-dir]
 "" = "src"
 
+[tool.setuptools.package-data]
+clinic = ["data/*.csv"]
+
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["src"]
+testpaths = ["tests"]
+norecursedirs = ["references", ".venv", "frontend", "node_modules"]
 
 [tool.ruff]
 line-length = 88
