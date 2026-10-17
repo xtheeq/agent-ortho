@@ -6,6 +6,15 @@ Source requirements: `DebAjqXzJum_transcript.md`, `DeWz5bjJkaj_transcript.md`.
 Verdict: **satisfiable** — operational job completely, clinical safety net to a
 measurable standard. "AI replaces the doctor" is out of scope by design.
 
+> **Implementation status (locked 2026-10-17).** The base voice agent is built:
+> a single **Grok Voice 3.0** speech-to-speech agent on LiveKit Cloud, served
+> through **LiveKit Inference** (one credential, no xAI key), voice `naksh`,
+> Grok server VAD with barge-in, ai-coustics `QUAIL_VF_S` isolation. Behavior is
+> the Tanglish speech-style set in `src/agent.py`; behavior tests are in
+> `scenarios.yaml`. **Not built yet:** the identity gate, hot context, recall
+> floor, tickets, and the HIS bridge (§3, §5). `scenarios.yaml` and this status
+> replace the earlier cascaded STT-LLM-TTS exploration.
+
 ---
 
 ## 0. v1 scope — existing post-op patients only
@@ -43,7 +52,8 @@ to the front desk (§3).
 **One stack. No second path, no fallback route.**
 
 Pins verified against live docs via the LiveKit Docs MCP (2026-10-17):
-`livekit-agents@1.8.8` (2026-10-15), install `livekit-agents[xai]~=1.8`.
+`livekit-agents@1.8.8` (2026-10-15); install `livekit-agents~=1.8` — Grok runs
+through LiveKit Inference, so the `[xai]` plugin is not required.
 
 | Layer | Choice | Status |
 |---|---|---|
@@ -337,11 +347,15 @@ documents 7 — the live server is the source of truth.
 
 ### Still unverified — do not assume
 
-1. **Tamil/Tanglish on `xai/grok-voice-3.0`.** The docs never enumerate languages.
-   This is precondition 1 and remains the project's only existential risk (§2).
-2. **HIPAA/BAA eligibility for the xAI models via LiveKit Inference.** Every call
-   sends PHI through it. Check `get_pricing_info` and LiveKit's HIPAA-eligible
-   product list before a hospital chain asks.
+1. **Tamil/Tanglish on `xai/grok-voice-3.0`.** xAI's supported-language list does
+   **not** include Tamil; it falls under "additional languages … with varying
+   degrees of accuracy." Informal listening found Grok the most natural voice, but
+   this is precondition 1 and remains the project's only existential risk (§2). The
+   30-utterance gate in §5 still needs to be run and rated.
+2. **HIPAA/BAA for the xAI models via LiveKit Inference.** Updated: xAI states its
+   Voice APIs are **HIPAA Eligible** and **SOC 2 Type II**, with audio processed in
+   real time and never stored. LiveKit offers a BAA on the Scale plan. Confirm the
+   hospital chain's requirement and the LiveKit-side BAA before a PHI deployment.
 3. **LiveKit-side cost.** The §6 budget uses third-party per-minute pricing; verify
    the Inference and telephony lines with `get_pricing_info` and re-derive.
 
