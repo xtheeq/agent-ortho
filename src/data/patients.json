@@ -1,0 +1,195 @@
+{
+  "patients": [
+    {
+      "id": "P001",
+      "name": "முருகேசன்",
+      "name_latin": [
+        "Murugesan",
+        "Murusegan"
+      ],
+      "phone": "+919840000001",
+      "dob": "1958-03-12",
+      "language": "ta-IN",
+      "allergies": [
+        "penicillin"
+      ],
+      "flags": [
+        "diabetes"
+      ],
+      "surgery": {
+        "procedure": "total_knee_replacement",
+        "side": "right",
+        "date": "2026-10-10",
+        "surgeon": "Dr. Ramesh"
+      },
+      "last_visit": "2026-10-14",
+      "open_tickets": [],
+      "last_call_outcome": "doing well"
+    },
+    {
+      "id": "P002",
+      "name": "லக்ஷ்மி",
+      "name_latin": [
+        "Lakshmi",
+        "Laxmi"
+      ],
+      "phone": "+919840000002",
+      "dob": "1965-07-22",
+      "language": "ta-IN",
+      "allergies": [],
+      "flags": [],
+      "surgery": {
+        "procedure": "total_knee_replacement",
+        "side": "left",
+        "date": "2026-10-14",
+        "surgeon": "Dr. Ramesh"
+      },
+      "last_visit": null,
+      "open_tickets": [],
+      "last_call_outcome": null
+    },
+    {
+      "id": "P003",
+      "name": "கார்த்திக்",
+      "name_latin": [
+        "Karthik",
+        "Karthick"
+      ],
+      "phone": "+919840000003",
+      "dob": "1990-11-05",
+      "language": "ta-IN",
+      "allergies": [],
+      "flags": [],
+      "surgery": {
+        "procedure": "acl_reconstruction",
+        "side": "right",
+        "date": "2026-10-03",
+        "surgeon": "Dr. Suresh"
+      },
+      "last_visit": "2026-10-10",
+      "open_tickets": [],
+      "last_call_outcome": null
+    },
+    {
+      "id": "P004",
+      "name": "அனிதா",
+      "name_latin": [
+        "Anitha",
+        "Anita"
+      ],
+      "phone": "+919840000004",
+      "dob": "1979-01-30",
+      "language": "ta-IN",
+      "allergies": [
+        "sulfa"
+      ],
+      "flags": [
+        "anticoagulant"
+      ],
+      "surgery": {
+        "procedure": "knee_arthroscopy",
+        "side": "left",
+        "date": "2026-10-07",
+        "surgeon": "Dr. Suresh"
+      },
+      "last_visit": null,
+      "open_tickets": [],
+      "last_call_outcome": null
+    },
+    {
+      "id": "P005",
+      "name": "செல்வம்",
+      "name_latin": [
+        "Selvam"
+      ],
+      "phone": "+919840000005",
+      "dob": "1950-09-18",
+      "language": "ta-IN",
+      "allergies": [],
+      "flags": [
+        "diabetes",
+        "anticoagulant"
+      ],
+      "surgery": {
+        "procedure": "meniscus_repair",
+        "side": "right",
+        "date": "2026-10-10",
+        "surgeon": "Dr. Ramesh"
+      },
+      "last_visit": null,
+      "open_tickets": [],
+      "last_call_outcome": null
+    },
+    {
+      "id": "P006",
+      "name": "பிரியா",
+      "name_latin": [
+        "Priya"
+      ],
+      "phone": "+919840000006",
+      "dob": "1988-05-14",
+      "language": "ta-IN",
+      "allergies": [],
+      "flags": [],
+      "surgery": {
+        "procedure": "total_knee_replacement",
+        "side": "left",
+        "date": "2026-09-20",
+        "surgeon": "Dr. Ramesh"
+      },
+      "last_visit": "2026-09-28",
+      "open_tickets": [],
+      "last_call_outcome": null
+    },
+    {
+      "id": "P007",
+      "name": "கமலா",
+      "name_latin": [
+        "Kamala",
+        "Kamla"
+      ],
+      "phone": "+919840000001",
+      "dob": "1962-12-01",
+      "language": "ta-IN",
+      "allergies": [],
+      "flags": [
+        "diabetes"
+      ],
+      "surgery": {
+        "procedure": "total_knee_replacement",
+        "side": "right",
+        "date": "2026-10-08",
+        "surgeon": "Dr. Ramesh"
+      },
+      "last_visit": null,
+      "open_tickets": [],
+      "last_call_outcome": null
+    },
+    {
+      "id": "P008",
+      "name": "ராஜேந்திரன்",
+      "name_latin": [
+        "Rajendran"
+      ],
+      "phone": "+919840000008",
+      "dob": "1972-06-25",
+      "language": "ta-IN",
+      "allergies": [
+        "latex"
+      ],
+      "flags": [],
+      "surgery": {
+        "procedure": "knee_arthroscopy",
+        "side": "right",
+        "date": "2026-10-12",
+        "surgeon": "Dr. Suresh"
+      },
+      "last_visit": null,
+      "open_tickets": [
+        "ticket-1042",
+        "follow-up-call"
+      ],
+      "last_call_outcome": null
+    }
+  ]
+}

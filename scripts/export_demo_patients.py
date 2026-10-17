@@ -1,6 +1,6 @@
 """Export the synthetic seed to JSON for the frontend person picker.
 
-Run after editing ``src/data/patients.csv``::
+Run after editing ``src/data/patients.json``::
 
     uv run python scripts/export_demo_patients.py
 
@@ -10,29 +10,31 @@ identified by their phone number, and no patient list is ever exposed.
 
 from __future__ import annotations
 
-import csv
 import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SEED = ROOT / "src" / "data" / "patients.csv"
+SEED = ROOT / "src" / "data" / "patients.json"
 OUT = ROOT / "frontend" / "src" / "demo-patients.json"
 
 
 def main() -> None:
-    with SEED.open(newline="", encoding="utf-8") as handle:
-        rows = list(csv.DictReader(handle))
+    data = json.loads(SEED.read_text(encoding="utf-8"))
 
     patients = [
         {
-            "id": row["patient_id"],
-            "name": row["full_name"],
-            "name_latin": (row.get("name_latin") or "").split(";")[0],
-            "procedure": row.get("procedure", "").replace("_", " "),
-            "side": row.get("side", ""),
-            "surgery_date": row.get("surgery_date", ""),
+            "id": patient["id"],
+            "name": patient["name"],
+            "name_latin": patient["name_latin"][0] if patient["name_latin"] else "",
+            "procedure": (
+                patient["surgery"]["procedure"].replace("_", " ")
+                if patient["surgery"]
+                else ""
+            ),
+            "side": patient["surgery"]["side"] if patient["surgery"] else "",
+            "surgery_date": patient["surgery"]["date"] if patient["surgery"] else "",
         }
-        for row in rows
+        for patient in data["patients"]
     ]
 
     OUT.write_text(

@@ -1,19 +1,19 @@
 """Patient lookup and hot-context for post-op follow-up calls.
 
-The CSV is synthetic seed data. Swapping in the hospital system means
-replacing ``_load`` / ``find_patients`` / ``phone_for_patient``; the prompt
-assembly around it does not change.
+``data/patients.json`` is a fixture in the shape the hospital system returns,
+so swapping in the real feed means replacing ``_load``; the rest is unchanged.
+The records are read as-is: no row-to-object mapping and no field parsing.
 """
 
 from __future__ import annotations
 
-import csv
+import json
 import re
-from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
+from typing import TypedDict
 
-DATA_PATH = Path(__file__).parent / "data" / "patients.csv"
+DATA_PATH = Path(__file__).parent / "data" / "patients.json"
 
 # Illustrative post-op expectations for the demo. Replace with the clinic's
 # approved trajectory content before clinical use.
@@ -58,21 +58,25 @@ _MODIFIERS = {
 }
 
 
-@dataclass(frozen=True)
-class Patient:
-    id: str
-    name: str
-    phone: str
-    dob: date
-    language: str
-    allergies: tuple[str, ...]
-    flags: tuple[str, ...]
+class Surgery(TypedDict):
     procedure: str
     side: str
-    surgery_date: date
+    date: str
     surgeon: str
-    last_visit: date | None
-    open_tickets: tuple[str, ...]
+
+
+class Patient(TypedDict):
+    id: str
+    name: str
+    name_latin: list[str]
+    phone: str
+    dob: str
+    language: str
+    allergies: list[str]
+    flags: list[str]
+    surgery: Surgery | None
+    last_visit: str | None
+    open_tickets: list[str]
     last_call_outcome: str | None
 
 
@@ -86,42 +90,16 @@ def _norm_phone(phone: str) -> str:
     return f"+{digits}"
 
 
-def _split(value: str | None) -> tuple[str, ...]:
-    return tuple(part.strip() for part in (value or "").split(";") if part.strip())
-
-
-def _optional_date(value: str | None) -> date | None:
-    return date.fromisoformat(value) if value else None
-
-
 def _load() -> list[Patient]:
-    with DATA_PATH.open(newline="", encoding="utf-8") as handle:
-        return [
-            Patient(
-                id=row["patient_id"],
-                name=row["full_name"],
-                phone=row["phone"],
-                dob=date.fromisoformat(row["date_of_birth"]),
-                language=row.get("language") or "ta-IN",
-                allergies=_split(row.get("allergies")),
-                flags=_split(row.get("flags")),
-                procedure=row.get("procedure") or "",
-                side=row.get("side") or "",
-                surgery_date=_optional_date(row.get("surgery_date")),
-                surgeon=row.get("surgeon") or "",
-                last_visit=_optional_date(row.get("last_visit")),
-                open_tickets=_split(row.get("open_tickets")),
-                last_call_outcome=row.get("last_call_outcome") or None,
-            )
-            for row in csv.DictReader(handle)
-        ]
+    data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
+    return data["patients"]
 
 
 _PATIENTS = _load()
 _BY_PHONE: dict[str, list[Patient]] = {}
 for _patient in _PATIENTS:
-    _BY_PHONE.setdefault(_norm_phone(_patient.phone), []).append(_patient)
-_BY_ID = {patient.id: patient for patient in _PATIENTS}
+    _BY_PHONE.setdefault(_norm_phone(_patient["phone"]), []).append(_patient)
+_BY_ID = {patient["id"]: patient for patient in _PATIENTS}
 
 
 def find_patients(phone: str | None) -> list[Patient]:
@@ -132,14 +110,14 @@ def find_patients(phone: str | None) -> list[Patient]:
 
 def phone_for_patient(patient_id: str) -> str | None:
     patient = _BY_ID.get(patient_id)
-    return patient.phone if patient else None
+    return patient["phone"] if patient else None
 
 
-def _surgery_display(patient: Patient) -> str:
-    procedure = patient.procedure.replace("_", " ")
-    if patient.side in ("", "n/a"):
+def _surgery_display(surgery: Surgery) -> str:
+    procedure = surgery["procedure"].replace("_", " ")
+    if surgery["side"] in ("", "n/a"):
         return procedure
-    return f"{procedure}, {patient.side} side"
+    return f"{procedure}, {surgery['side']} side"
 
 
 def _expected(procedure: str, day: int) -> str:
@@ -160,32 +138,35 @@ def hot_context(patient: Patient, now: datetime) -> str:
     control (minimise the PHI that reaches the model); never spoken verbatim."""
     lines = [f"CHART (verified) — as of {now.isoformat(timespec='minutes')}"]
     lines.append(
-        f"Patient: {patient.name} ({patient.id}), DOB {patient.dob.isoformat()}, "
-        f"language {patient.language}"
+        f"Patient: {patient['name']} ({patient['id']}), DOB {patient['dob']}, "
+        f"language {patient['language']}"
     )
-    if patient.procedure:
-        day = (now.date() - patient.surgery_date).days
+    surgery = patient["surgery"]
+    if surgery is not None:
+        day = (now.date() - date.fromisoformat(surgery["date"])).days
         lines.append(
-            f"Surgery: {_surgery_display(patient)} on "
-            f"{patient.surgery_date.isoformat()} (post-op day {day})"
+            f"Surgery: {_surgery_display(surgery)} on {surgery['date']} "
+            f"(post-op day {day})"
         )
-        lines.append(f"Surgeon: {patient.surgeon}")
-        lines.append(f"Expected around day {day}: {_expected(patient.procedure, day)}")
-    if patient.flags:
+        lines.append(f"Surgeon: {surgery['surgeon']}")
+        lines.append(
+            f"Expected around day {day}: {_expected(surgery['procedure'], day)}"
+        )
+    if patient["flags"]:
         lines.append(
             "Modifiers: "
-            + "; ".join(_MODIFIERS.get(flag, flag) for flag in patient.flags)
+            + "; ".join(_MODIFIERS.get(flag, flag) for flag in patient["flags"])
         )
-    if patient.allergies:
-        lines.append("Allergies: " + ", ".join(patient.allergies))
-    if patient.last_visit is not None:
-        lines.append(f"Last visit: {patient.last_visit.isoformat()}")
+    if patient["allergies"]:
+        lines.append("Allergies: " + ", ".join(patient["allergies"]))
+    if patient["last_visit"] is not None:
+        lines.append(f"Last visit: {patient['last_visit']}")
     lines.append(
         "Open tickets: "
-        + (", ".join(patient.open_tickets) if patient.open_tickets else "none")
+        + (", ".join(patient["open_tickets"]) if patient["open_tickets"] else "none")
     )
-    if patient.last_call_outcome:
-        lines.append(f"Last call outcome: {patient.last_call_outcome}")
+    if patient["last_call_outcome"]:
+        lines.append(f"Last call outcome: {patient['last_call_outcome']}")
     return "\n".join(lines)
 
 

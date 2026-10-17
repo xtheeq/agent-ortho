@@ -19,12 +19,12 @@ NOW = datetime(2026, 10, 17, 10, 0, tzinfo=IST)
 
 
 def test_phone_lookup_normalises_format() -> None:
-    assert [p.id for p in find_patients("+91 98400 00003")] == ["P003"]
-    assert [p.id for p in find_patients("9840000003")] == ["P003"]
+    assert [p["id"] for p in find_patients("+91 98400 00003")] == ["P003"]
+    assert [p["id"] for p in find_patients("9840000003")] == ["P003"]
 
 
 def test_shared_number_returns_all_candidates() -> None:
-    assert {p.id for p in find_patients("+919840000001")} == {"P001", "P007"}
+    assert {p["id"] for p in find_patients("+919840000001")} == {"P001", "P007"}
 
 
 def test_unknown_or_missing_number_has_no_candidates() -> None:
