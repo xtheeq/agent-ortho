@@ -4,12 +4,22 @@
       "id": "P001",
       "name": "முருகேசன்",
       "salutation": "ஐயா",
-      "phone": "+919840000001",
       "dob": "1958-03-12",
       "language": "ta-IN",
-      "consent": { "given": true, "at": "2026-10-11" },
-      "conditions": ["diabetes", "hypertension"],
-      "allergies": [{ "substance": "penicillin", "reaction": "rash" }],
+      "consent": {
+        "given": true,
+        "at": "2026-10-11"
+      },
+      "conditions": [
+        "diabetes",
+        "hypertension"
+      ],
+      "allergies": [
+        {
+          "substance": "penicillin",
+          "reaction": "rash"
+        }
+      ],
       "surgery": {
         "procedure": "total_knee_replacement",
         "side": "right",
@@ -27,7 +37,10 @@
         "clinician": "Dr. Ramesh",
         "place": "Ortho OPD"
       },
-      "last_visit": { "date": "2026-10-14", "note": "wound clean; swelling settling" },
+      "last_visit": {
+        "date": "2026-10-14",
+        "note": "wound clean; swelling settling"
+      },
       "open_tickets": [],
       "last_call_outcome": {
         "date": "2026-10-14",
@@ -39,10 +52,12 @@
       "id": "P002",
       "name": "லக்ஷ்மி",
       "salutation": "அம்மா",
-      "phone": "+919840000002",
       "dob": "1965-07-22",
       "language": "ta-IN",
-      "consent": { "given": true, "at": "2026-10-16" },
+      "consent": {
+        "given": true,
+        "at": "2026-10-16"
+      },
       "conditions": [],
       "allergies": [],
       "surgery": {
@@ -62,7 +77,10 @@
         "clinician": "Dr. Ramesh",
         "place": "Ortho OPD"
       },
-      "last_visit": { "date": "2026-10-16", "note": "discharged; wound clean and dry" },
+      "last_visit": {
+        "date": "2026-10-16",
+        "note": "discharged; wound clean and dry"
+      },
       "open_tickets": [],
       "last_call_outcome": null,
       "caregiver": null
@@ -71,10 +89,12 @@
       "id": "P003",
       "name": "கார்த்திக்",
       "salutation": "அண்ணா",
-      "phone": "+919840000003",
       "dob": "1990-11-05",
       "language": "ta-IN",
-      "consent": { "given": true, "at": "2026-10-04" },
+      "consent": {
+        "given": true,
+        "at": "2026-10-04"
+      },
       "conditions": [],
       "allergies": [],
       "surgery": {
@@ -94,7 +114,10 @@
         "clinician": "Dr. Suresh",
         "place": "Physio department"
       },
-      "last_visit": { "date": "2026-10-10", "note": "brace fitted; swelling reducing" },
+      "last_visit": {
+        "date": "2026-10-10",
+        "note": "brace fitted; swelling reducing"
+      },
       "open_tickets": [],
       "last_call_outcome": null,
       "caregiver": null
@@ -103,12 +126,21 @@
       "id": "P004",
       "name": "அனிதா",
       "salutation": "அக்கா",
-      "phone": "+919840000004",
       "dob": "1979-01-30",
       "language": "ta-IN",
-      "consent": { "given": true, "at": "2026-10-08" },
-      "conditions": ["anticoagulant"],
-      "allergies": [{ "substance": "sulfa", "reaction": "hives" }],
+      "consent": {
+        "given": true,
+        "at": "2026-10-08"
+      },
+      "conditions": [
+        "anticoagulant"
+      ],
+      "allergies": [
+        {
+          "substance": "sulfa",
+          "reaction": "hives"
+        }
+      ],
       "surgery": {
         "procedure": "knee_arthroscopy",
         "side": "left",
@@ -135,11 +167,16 @@
       "id": "P005",
       "name": "செல்வம்",
       "salutation": "ஐயா",
-      "phone": "+919840000005",
       "dob": "1950-09-18",
       "language": "ta-IN",
-      "consent": { "given": true, "at": "2026-10-12" },
-      "conditions": ["diabetes", "anticoagulant"],
+      "consent": {
+        "given": true,
+        "at": "2026-10-12"
+      },
+      "conditions": [
+        "diabetes",
+        "anticoagulant"
+      ],
       "allergies": [],
       "surgery": {
         "procedure": "meniscus_repair",
@@ -163,18 +200,19 @@
       "last_call_outcome": null,
       "caregiver": {
         "name": "கவிதா",
-        "relationship": "daughter",
-        "phone": "+919840000101"
+        "relationship": "daughter"
       }
     },
     {
       "id": "P006",
       "name": "பிரியா",
       "salutation": "அக்கா",
-      "phone": "+919840000006",
       "dob": "1988-05-14",
       "language": "ta-IN",
-      "consent": { "given": true, "at": "2026-09-21" },
+      "consent": {
+        "given": true,
+        "at": "2026-09-21"
+      },
       "conditions": [],
       "allergies": [],
       "surgery": {
@@ -206,11 +244,15 @@
       "id": "P007",
       "name": "கமலா",
       "salutation": "அம்மா",
-      "phone": "+919840000001",
       "dob": "1962-12-01",
       "language": "ta-IN",
-      "consent": { "given": true, "at": "2026-10-09" },
-      "conditions": ["diabetes"],
+      "consent": {
+        "given": true,
+        "at": "2026-10-09"
+      },
+      "conditions": [
+        "diabetes"
+      ],
       "allergies": [],
       "surgery": {
         "procedure": "total_knee_replacement",
@@ -238,12 +280,19 @@
       "id": "P008",
       "name": "ராஜேந்திரன்",
       "salutation": "அண்ணா",
-      "phone": "+919840000008",
       "dob": "1972-06-25",
       "language": "ta-IN",
-      "consent": { "given": true, "at": "2026-10-13" },
+      "consent": {
+        "given": true,
+        "at": "2026-10-13"
+      },
       "conditions": [],
-      "allergies": [{ "substance": "latex", "reaction": "contact rash" }],
+      "allergies": [
+        {
+          "substance": "latex",
+          "reaction": "contact rash"
+        }
+      ],
       "surgery": {
         "procedure": "knee_arthroscopy",
         "side": "right",

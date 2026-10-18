@@ -80,9 +80,9 @@ lk agent simulate text --scenarios scenarios.yaml
 
 The [`Simulations`](.github/workflows/simulations.yml) workflow runs the same
 file on every merge to `main`. A scenario can pin the caller by passing
-`caller_number` in its `userdata`; the agent reads it through
-`ctx.simulation_context()`, so the chart-injection, not-on-file, and
-shared-number paths are exercised deterministically. For turn-by-turn checks,
+`patient_id` in its `userdata`; the agent reads it through
+`ctx.simulation_context()`, so the chart-injection and not-on-file paths are
+exercised deterministically. For turn-by-turn checks,
 use the [agent debugger](https://docs.livekit.io/testing/debugger/):
 
 ```console
@@ -98,7 +98,8 @@ turn-taking and model timing for a live session.
 ## Telephony
 
 The plan targets inbound and outbound calls on a local Indian SIP trunk
-(Exotel recommended). See the [telephony guide](https://docs.livekit.io/telephony/)
+(Exotel recommended), but caller ID is **not part of this MVP** — calls are
+identified by patient id. See the [telephony guide](https://docs.livekit.io/telephony/)
 and [building performant voice agents in India](https://livekit.com/blog/building-performant-voice-agents-india).
 
 ## Deploying
@@ -110,18 +111,18 @@ region.
 
 ## Status
 
-The base voice agent is built and locked, and the caller's record is now
-resolved and injected: the phone number (SIP `sip.phoneNumber`, or the person
-selected in the dev frontend) maps to a chart, and the chart card goes into the
-guidance before the agent speaks. There is no identity-verification step —
-caller ID alone identifies the patient, and when a number matches more than one
-record no chart is loaded and the caller is routed to staff.
+The base voice agent is built and locked, and the patient's record is injected
+into its guidance before it speaks. This MVP has no caller-ID lookup: the caller
+is selected by id — the person picked in the dev frontend, or the patient id a
+simulation scenario supplies. When no record is selected the agent loads no
+chart and points the caller to clinic staff.
 
-The patient data lives in `src/clinic.py`, backed by the synthetic
-`src/data/patients.json`; `find_patients()` and `phone_for_patient()` are the
-only boundary an HIS client replaces later. Still unbuilt from
-[`PLAN.md`](PLAN.md): the recall floor, tickets, and the HIS bridge. The open
-risk is Tamil/Tanglish quality on Grok Voice 3.0, which xAI does not list as a
-supported language; it is validated by listening and by the scenarios in
-[`scenarios.yaml`](scenarios.yaml), which now cover language, empathy, safety,
-chart injection, not-on-file, and shared-number hand-off.
+The patient data lives entirely in the synthetic `src/data/patients.json`;
+`src/clinic.py` only loads the matching record and injects it whole as the
+caller's context, and `patient_by_id()` is the only boundary an HIS client
+replaces later. Still unbuilt from [`PLAN.md`](PLAN.md): telephony/caller ID, the
+recall floor, tickets, and the HIS bridge. The open risk is Tamil/Tanglish
+quality on Grok Voice 3.0, which xAI does not list as a supported language; it is
+validated by listening and by the scenarios in
+[`scenarios.yaml`](scenarios.yaml), which cover language, empathy, safety,
+chart injection, and the not-on-file hand-off.

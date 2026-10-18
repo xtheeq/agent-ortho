@@ -9,8 +9,7 @@ backend.
 - `TokenSource.developmentTokenServer(...)` fetches a token from LiveKit Cloud,
   so `useSession` connects and dispatches the agent.
 - A dev caller picker starts a session in a `dev-<patient_id>` room. The agent
-  resolves that to the same phone → candidates → verification path as a real
-  call.
+  loads that patient by id directly.
 - The picker list is generated from the agent's seed:
   `uv run python scripts/export_demo_patients.py`.
 

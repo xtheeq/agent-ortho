@@ -1,85 +1,75 @@
-"""Tests for patient lookup and hot context."""
+"""Tests for patient selection and hot context."""
 
+import json
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-import pytest
-
 import clinic
 from clinic import (
-    dev_room_name,
     dev_room_patient,
-    find_patients,
     hot_context,
-    phone_for_patient,
-    simulated_caller,
+    patient_by_id,
+    simulated_patient,
 )
 
 IST = ZoneInfo("Asia/Kolkata")
 NOW = datetime(2026, 10, 17, 10, 0, tzinfo=IST)
 
 
-def test_phone_lookup_normalises_format() -> None:
-    assert [p["id"] for p in find_patients("+91 98400 00003")] == ["P003"]
-    assert [p["id"] for p in find_patients("9840000003")] == ["P003"]
+def _patient(patient_id: str):
+    patient = patient_by_id(patient_id)
+    assert patient is not None
+    return patient
 
 
-def test_shared_number_returns_all_candidates() -> None:
-    assert {p["id"] for p in find_patients("+919840000001")} == {"P001", "P007"}
+def test_patient_by_id() -> None:
+    assert _patient("P002")["name"] == "லக்ஷ்மி"
+    assert patient_by_id("P999") is None
 
 
-def test_unknown_or_missing_number_has_no_candidates() -> None:
-    assert find_patients("+919999999999") == []
-    assert find_patients(None) == []
+def test_hot_context_is_the_patient_record_as_json() -> None:
+    patient = _patient("P002")
+    card = hot_context(patient, NOW)
+    # The chart is stamped, then the record is injected whole and unmodified.
+    assert card.startswith("CHART (verified) — as of 2026-10-17T10:00")
+    assert json.loads(card.split("\n", 1)[1]) == patient
 
 
-def test_phone_for_patient() -> None:
-    assert phone_for_patient("P002") == "+919840000002"
-    assert phone_for_patient("P999") is None
+def test_hot_context_carries_conditions_and_allergies() -> None:
+    card = hot_context(_patient("P004"), NOW)
+    assert "anticoagulant" in card
+    assert "sulfa" in card
+    assert "hives" in card
 
 
-@pytest.mark.parametrize(
-    ("patient_id", "day"),
-    [("P002", 3), ("P001", 7), ("P003", 14)],
-)
-def test_post_op_day_is_computed(patient_id: str, day: int) -> None:
-    phone = phone_for_patient(patient_id)
-    assert phone is not None
-    patient = find_patients(phone)[0]
-    assert f"post-op day {day}" in hot_context(patient, NOW)
+def test_hot_context_carries_the_recovery_plan_and_appointment() -> None:
+    card = hot_context(_patient("P002"), NOW)
+    assert "total_knee_replacement" in card
+    assert "as tolerated, walking with a walker" in card
+    assert "2026-10-28" in card  # suture removal
+    assert "2026-10-24" in card  # next appointment date
+    assert "11:30" in card
 
 
-def test_hot_context_includes_conditions_and_allergies() -> None:
-    card = hot_context(find_patients("+919840000004")[0], NOW)
-    assert "blood thinners" in card  # anticoagulant condition
-    assert "sulfa (hives)" in card
-
-
-def test_hot_context_includes_the_recovery_plan_and_appointment() -> None:
-    card = hot_context(find_patients("+919840000002")[0], NOW)
-    assert "Surgery: total knee replacement, left side" in card
-    assert "Recovery plan:" in card
-    assert "weight-bearing:" in card
-    assert "sutures out 2026-10-28" in card
-    assert "Next appointment: 2026-10-24 11:30" in card
-
-
-def test_hot_context_includes_salutation_and_consent() -> None:
-    card = hot_context(find_patients("+919840000002")[0], NOW)
+def test_hot_context_carries_salutation_and_consent() -> None:
+    card = hot_context(_patient("P002"), NOW)
     assert "அம்மா" in card
-    assert "consent given 2026-10-16" in card
+    assert '"given": true' in card
+    assert "2026-10-16" in card
 
 
-def test_hot_context_includes_caregiver_and_tickets() -> None:
-    caregiver = hot_context(find_patients("+919840000005")[0], NOW)
-    assert "Caregiver: கவிதா (daughter)" in caregiver
-    ticket = hot_context(find_patients("+919840000008")[0], NOW)
-    assert "ticket-1042 (P2)" in ticket
+def test_hot_context_carries_caregiver_and_tickets() -> None:
+    caregiver = hot_context(_patient("P005"), NOW)
+    assert "கவிதா" in caregiver
+    assert "daughter" in caregiver
+    ticket = hot_context(_patient("P008"), NOW)
+    assert "ticket-1042" in ticket
+    assert "P2" in ticket
 
 
 def test_hot_context_is_bounded() -> None:
-    # A latency and privacy control: the card must stay small.
-    assert len(hot_context(find_patients("+919840000005")[0], NOW).split()) < 200
+    # A latency and privacy control: the context must stay small.
+    assert len(hot_context(_patient("P005"), NOW).split()) < 200
 
 
 def test_fixture_matches_the_schema() -> None:
@@ -87,7 +77,6 @@ def test_fixture_matches_the_schema() -> None:
         "id",
         "name",
         "salutation",
-        "phone",
         "dob",
         "language",
         "consent",
@@ -118,17 +107,17 @@ def test_fixture_matches_the_schema() -> None:
             assert set(patient["surgery"]) == surgery_keys
 
 
-def test_dev_room_name_roundtrip() -> None:
-    assert dev_room_patient(dev_room_name("P001")) == "P001"
+def test_dev_room_patient() -> None:
+    assert dev_room_patient("dev-P001") == "P001"
     assert dev_room_patient("call-abc") is None
     assert dev_room_patient("dev-") is None
 
 
-def test_simulated_caller_from_userdata() -> None:
-    assert simulated_caller({"caller_number": "+919840000002"}) == "+919840000002"
-    assert simulated_caller({"caller_number": "+91", "expected_state": {}}) == "+91"
-    assert simulated_caller(None) is None
-    assert simulated_caller({}) is None
-    assert simulated_caller({"other": "value"}) is None
-    assert simulated_caller({"caller_number": ""}) is None
-    assert simulated_caller({"caller_number": 42}) is None
+def test_simulated_patient_from_userdata() -> None:
+    assert simulated_patient({"patient_id": "P002"}) == "P002"
+    assert simulated_patient({"patient_id": "P999", "expected_state": {}}) == "P999"
+    assert simulated_patient(None) is None
+    assert simulated_patient({}) is None
+    assert simulated_patient({"other": "value"}) is None
+    assert simulated_patient({"patient_id": ""}) is None
+    assert simulated_patient({"patient_id": 42}) is None

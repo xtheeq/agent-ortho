@@ -4,7 +4,6 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from dotenv import load_dotenv
-from livekit import rtc
 from livekit.agents import (
     Agent,
     AgentServer,
@@ -21,9 +20,8 @@ from openai.types.realtime.realtime_audio_input_turn_detection import ServerVad
 from clinic import (
     Patient,
     dev_room_patient,
-    find_patients,
-    phone_for_patient,
-    simulated_caller,
+    patient_by_id,
+    simulated_patient,
 )
 from prompts import assistant_instructions, greeting_instructions
 
@@ -43,28 +41,24 @@ GROK_VOICE = os.getenv("GROK_VOICE", "naksh")
 IST = ZoneInfo("Asia/Kolkata")
 
 
-def resolve_ani(participant: rtc.RemoteParticipant, room_name: str) -> str | None:
-    """Resolve the caller's number.
+def resolve_patient(room_name: str, userdata: dict | None) -> Patient | None:
+    """The patient whose chart this call carries, or None.
 
-    Production: the SIP participant's ``sip.phoneNumber``. Web/console testing:
-    a person selected in the frontend, carried in a ``dev-<patient_id>`` room
-    name, or a configured fallback number. Downstream code is identical.
+    This MVP has no caller-ID lookup: the person is chosen by id in the dev
+    frontend (a ``dev-<patient_id>`` room) or injected by a simulation
+    scenario's ``userdata``.
     """
-    if participant.kind == rtc.ParticipantKind.PARTICIPANT_KIND_SIP:
-        return participant.attributes.get("sip.phoneNumber")
+    if (patient_id := simulated_patient(userdata)) is not None:
+        return patient_by_id(patient_id)
     if (patient_id := dev_room_patient(room_name)) is not None:
-        return phone_for_patient(patient_id)
-    return os.getenv("DEV_CALLER_NUMBER")
+        return patient_by_id(patient_id)
+    return None
 
 
 class Assistant(Agent):
-    def __init__(
-        self, patient: Patient | None, *, ambiguous: bool, now: datetime
-    ) -> None:
+    def __init__(self, patient: Patient | None, *, now: datetime) -> None:
         self._has_chart = patient is not None
-        super().__init__(
-            instructions=assistant_instructions(patient, ambiguous=ambiguous, now=now)
-        )
+        super().__init__(instructions=assistant_instructions(patient, now=now))
 
     async def on_enter(self) -> None:
         try:
@@ -86,25 +80,14 @@ server = AgentServer()
 async def my_agent(ctx: JobContext) -> None:
     ctx.log_context_fields = {"room": ctx.room.name}
 
-    # The caller's number is a SIP participant attribute. It resolves the chart
-    # before the agent speaks, so there is no identity-verification step.
-    participant = await ctx.wait_for_participant()
-    ani = resolve_ani(participant, ctx.room.name)
-    # A simulation has no SIP participant. If the scenario supplies a caller
-    # number, use it so the chart-injection and no-match paths are exercised
-    # deterministically. Absent in production, so this is a no-op there.
-    if (sim := ctx.simulation_context()) is not None:
-        ani = simulated_caller(sim.userdata()) or ani
-
-    # Exactly one match loads the chart; none or several do not, and the caller
-    # is routed to staff rather than risk showing the wrong record.
-    matches = find_patients(ani)
-    patient = matches[0] if len(matches) == 1 else None
-    now = datetime.now(IST)
-    logger.info(
-        "caller identified",
-        extra={"identified": patient is not None, "candidates": len(matches)},
+    # Wait for the caller so the greeting never fires into an empty room.
+    await ctx.wait_for_participant()
+    sim = ctx.simulation_context()
+    patient = resolve_patient(
+        ctx.room.name, sim.userdata() if sim is not None else None
     )
+    now = datetime.now(IST)
+    logger.info("caller identified", extra={"identified": patient is not None})
 
     session = AgentSession(
         llm=inference.RealtimeModel(
@@ -131,7 +114,7 @@ async def my_agent(ctx: JobContext) -> None:
 
     await session.start(
         room=ctx.room,
-        agent=Assistant(patient, ambiguous=len(matches) > 1, now=now),
+        agent=Assistant(patient, now=now),
         room_options=room_io.RoomOptions(
             audio_input=room_io.AudioInputOptions(
                 noise_cancellation=ai_coustics.audio_enhancement(

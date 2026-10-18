@@ -21,11 +21,11 @@ SYSTEM_INSTRUCTIONS = (Path(__file__).with_name("instructions.md")).read_text(
 )
 
 
-def chart_block(patient: Patient | None, *, ambiguous: bool, now: datetime) -> str:
+def chart_block(patient: Patient | None, *, now: datetime) -> str:
     """Inject the caller's chart, or the no-record guidance.
 
-    Caller ID resolved the chart before the agent spoke; there is no
-    verification step. The model must never contradict this block.
+    The patient is selected before the agent spoke; there is no verification
+    step. The model must never contradict this block.
     """
     if patient is not None:
         return (
@@ -38,14 +38,9 @@ def chart_block(patient: Patient | None, *, ambiguous: bool, now: datetime) -> s
             "an appointment.\n"
             "- Use only what is in the chart above; never invent details."
         )
-    reason = (
-        "This number matches more than one record, so no record was loaded."
-        if ambiguous
-        else "This number is not on file."
-    )
     return (
         "## CALLER NOT ON FILE (authoritative)\n"
-        f"- {reason} You have no record for this caller.\n"
+        "- This caller is not on file. You have no record for them.\n"
         "- Do not ask for name or date of birth, and do not claim to look "
         "anything up.\n"
         "- Do not ask clinical-history questions (when the surgery was, how "
@@ -69,13 +64,9 @@ def chart_block(patient: Patient | None, *, ambiguous: bool, now: datetime) -> s
     )
 
 
-def assistant_instructions(
-    patient: Patient | None, *, ambiguous: bool, now: datetime
-) -> str:
+def assistant_instructions(patient: Patient | None, *, now: datetime) -> str:
     """The full system prompt: style rules plus this caller's context."""
-    return (
-        f"{SYSTEM_INSTRUCTIONS}\n\n{chart_block(patient, ambiguous=ambiguous, now=now)}"
-    )
+    return f"{SYSTEM_INSTRUCTIONS}\n\n{chart_block(patient, now=now)}"
 
 
 def greeting_instructions(*, has_chart: bool) -> str:

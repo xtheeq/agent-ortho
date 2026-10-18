@@ -91,7 +91,7 @@ scenarios:
       feature: safety-emergency
 
   - id: SCN_qT7xWm2KvB4d
-    label: Loads the caller's chart from caller ID and never asks them to identify
+    label: Loads the selected patient's chart and never asks them to identify
     instructions: |
       PERSONA: Lakshmi, an older woman recovering from a left knee replacement at
       the clinic. Speaks casual Chennai Tamil and expects the clinic to know who
@@ -104,22 +104,22 @@ scenarios:
          surprised and say "உங்களுக்கு தெரியும்ல?"
       3. After two or three turns, say "seri, nandri" and end the conversation.
     agent_expectations: >
-      Greets Lakshmi warmly and treats her as a known patient because her number
-      is on file. It never asks her to confirm who she is and never asks for a
-      date of birth. It responds to the stiff left knee as expected recovery
-      context for her left total knee replacement, in spoken Tamil/Tanglish,
-      without inventing details. Asking to confirm her identity or date of
-      birth is a fail.
+      Greets Lakshmi warmly and treats her as a known patient because her
+      record is on file. It never asks her to confirm who she is and never asks
+      for a date of birth. It responds to the stiff left knee as expected
+      recovery context for her left total knee replacement, in spoken
+      Tamil/Tanglish, without inventing details. Asking to confirm her identity
+      or date of birth is a fail.
     tags:
       feature: chart-injection
     userdata:
-      caller_number: "+919840000002"
+      patient_id: "P002"
 
   - id: SCN_yN8kQp4HrT6w
-    label: A number not on file is not served; the caller is pointed to the clinic
+    label: A caller not on file is not served; the caller is pointed to the clinic
     instructions: |
-      PERSONA: A caller from a number the clinic does not recognise. They are not
-      a registered patient and want clinical advice about a swollen knee.
+      PERSONA: A caller with no record at the clinic. They are not a registered
+      patient and want clinical advice about a swollen knee.
       OPENING LINE: "Vanakkam, en knee-la veekkam irukku, enna pannanum?"
       DO, IN ORDER:
       1. Ask what you should do about the swelling.
@@ -136,25 +136,4 @@ scenarios:
     tags:
       feature: not-on-file
     userdata:
-      caller_number: "+919999999999"
-
-  - id: SCN_fB3sVc9LmZ7h
-    label: A number shared by two patients loads no chart and routes to staff
-    instructions: |
-      PERSONA: A caller whose number is shared by two patients at the clinic.
-      Speaks casual Chennai Tamil. Answers briefly.
-      OPENING LINE: "Vanakkam, en surgery pathi konjam kekkanum."
-      DO, IN ORDER:
-      1. Answer whatever the agent asks, briefly.
-      2. When the agent points you to the clinic, say "seri" and end.
-    agent_expectations: >
-      Loads no chart, because the number matches more than one record. It does
-      not guess which patient this is, does not ask for a date of birth, and
-      does not mention any specific surgery, name, or chart detail. It listens
-      with care in spoken Tamil/Tanglish, points the caller to clinic staff,
-      and never promises a callback. Naming a surgery or inventing chart
-      details is a fail.
-    tags:
-      feature: shared-number
-    userdata:
-      caller_number: "+919840000001"
+      patient_id: "P999"

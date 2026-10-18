@@ -80,7 +80,8 @@ function PersonPicker() {
           ))}
         </ul>
         <p className="hint">
-          Dev picker. In production the caller is identified by phone number.
+          Dev picker. This MVP has no caller ID; the picked patient is loaded
+          directly.
         </p>
       </div>
     </div>
@@ -98,8 +99,8 @@ function Call({
     () => TokenSource.developmentTokenServer(TOKEN_SERVER_ID!),
     [],
   );
-  // The selected person travels in the room name; the agent resolves it to the
-  // same phone-to-candidates path as a real call.
+  // The selected person travels in the room name; the agent loads that
+  // patient directly, without going through caller ID.
   const session = useSession(tokenSource, {
     roomName: `dev-${patient.id}`,
     agentName: AGENT_NAME,

@@ -3,11 +3,10 @@
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from clinic import find_patients
+from clinic import patient_by_id
 from prompts import (
     SYSTEM_INSTRUCTIONS,
     assistant_instructions,
-    chart_block,
     greeting_instructions,
 )
 
@@ -15,10 +14,10 @@ IST = ZoneInfo("Asia/Kolkata")
 NOW = datetime(2026, 10, 17, 10, 0, tzinfo=IST)
 
 
-def _one(phone: str):
-    matches = find_patients(phone)
-    assert len(matches) == 1
-    return matches[0]
+def _patient(patient_id: str):
+    patient = patient_by_id(patient_id)
+    assert patient is not None
+    return patient
 
 
 def test_system_instructions_are_loaded_from_markdown() -> None:
@@ -29,21 +28,17 @@ def test_system_instructions_are_loaded_from_markdown() -> None:
 
 
 def test_assistant_instructions_append_the_chart() -> None:
-    text = assistant_instructions(_one("+919840000002"), ambiguous=False, now=NOW)
+    text = assistant_instructions(_patient("P002"), now=NOW)
     assert text.startswith(SYSTEM_INSTRUCTIONS)
     assert "## CALLER ON FILE (authoritative)" in text
     assert "லக்ஷ்மி" in text  # P002's name, injected from the chart
-    assert "post-op day" in text
+    assert "total_knee_replacement" in text
 
 
 def test_assistant_instructions_without_a_chart() -> None:
-    text = assistant_instructions(None, ambiguous=False, now=NOW)
+    text = assistant_instructions(None, now=NOW)
     assert "## CALLER NOT ON FILE (authoritative)" in text
-    assert "This number is not on file." in text
-
-
-def test_shared_number_explains_why_no_chart() -> None:
-    assert "matches more than one record" in chart_block(None, ambiguous=True, now=NOW)
+    assert "This caller is not on file." in text
 
 
 def test_greetings_differ_by_caller_state() -> None:
