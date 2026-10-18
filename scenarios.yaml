@@ -1,11 +1,3 @@
-# Simulation scenarios for Agent-Ortho. Each one is a conversation a simulated
-# user has with the agent, judged against agent_expectations. Run them with
-# `lk agent simulate text --scenarios scenarios.yaml`; the Simulations workflow
-# runs them on every merge to main.
-#
-# These pin the Tanglish speech-style behavior defined in src/agent.py. Add a
-# scenario whenever you change instructions or add a tool, and pin any dates to
-# absolute values so a scenario keeps passing months from now.
 id: SCNG_SHoTfk2JhD4m
 name: Agent-Ortho
 scenarios:

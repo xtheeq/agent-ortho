@@ -1,13 +1,3 @@
-"""Export the synthetic seed to JSON for the frontend person picker.
-
-Run after editing ``src/data/patients.json``::
-
-    uv run python scripts/export_demo_patients.py
-
-The picker is a development affordance only. This MVP identifies the caller by
-patient id, not by phone number, and no patient list is ever exposed.
-"""
-
 from __future__ import annotations
 
 import json

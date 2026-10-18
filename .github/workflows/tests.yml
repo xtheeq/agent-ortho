@@ -1,5 +1,3 @@
-# Lints and runs the unit tests. These need no LiveKit credentials and no
-# network: the clinic repository is fixture-backed.
 name: Tests
 
 on:

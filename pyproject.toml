@@ -22,8 +22,6 @@ dev = [
 ]
 
 [tool.uv]
-# yarl 1.24.1 was published with only a cp310 wheel and no sdist, so it can't
-# install on Python 3.11+. Remove this once upstream uploads the remaining wheels.
 constraint-dependencies = ["yarl<1.24"]
 
 [tool.setuptools]
@@ -42,12 +40,11 @@ norecursedirs = ["references", ".venv", "frontend", "node_modules", ".agents"]
 [tool.ruff]
 line-length = 88
 target-version = "py310"
-# Vendored coding-agent skills and local reference clones are not our source.
 extend-exclude = [".agents", "references"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "N", "B", "A", "C4", "UP", "SIM", "RUF"]
-ignore = ["E501"]  # Line too long (handled by formatter)
+ignore = ["E501"]
 
 [tool.ruff.format]
 quote-style = "double"

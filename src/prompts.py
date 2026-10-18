@@ -1,11 +1,3 @@
-"""Model-facing prompt text, kept out of the session wiring.
-
-The speech-style system prompt lives in ``instructions.md`` so it can be
-edited and reviewed as prose rather than as a Python string literal. The
-caller-context and opening blocks are built here, next to it, so every piece
-of text the model sees has one home.
-"""
-
 from __future__ import annotations
 
 from datetime import datetime
@@ -13,20 +5,12 @@ from pathlib import Path
 
 from clinic import Patient, hot_context
 
-# Read once at import, next to this module. Deploys run from the source tree
-# (uv installs the project editable and the Dockerfile copies ``src/``), so the
-# sibling file is always present.
 SYSTEM_INSTRUCTIONS = (Path(__file__).with_name("instructions.md")).read_text(
     encoding="utf-8"
 )
 
 
 def chart_block(patient: Patient | None, *, now: datetime) -> str:
-    """Inject the caller's chart, or the no-record guidance.
-
-    The patient is selected before the agent spoke; there is no verification
-    step. The model must never contradict this block.
-    """
     if patient is not None:
         return (
             "## CALLER ON FILE (authoritative)\n"
@@ -65,12 +49,10 @@ def chart_block(patient: Patient | None, *, now: datetime) -> str:
 
 
 def assistant_instructions(patient: Patient | None, *, now: datetime) -> str:
-    """The full system prompt: style rules plus this caller's context."""
     return f"{SYSTEM_INSTRUCTIONS}\n\n{chart_block(patient, now=now)}"
 
 
 def greeting_instructions(*, has_chart: bool) -> str:
-    """The opening turn: warm greeting, one question, no identity check."""
     if has_chart:
         return (
             "Caller-ஐ warm-ah greet பண்ணு. Clinic-ல இருந்து பேசுறேன்னு "

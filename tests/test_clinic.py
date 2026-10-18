@@ -1,5 +1,3 @@
-"""Tests for patient selection and hot context."""
-
 import json
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -30,7 +28,6 @@ def test_patient_by_id() -> None:
 def test_hot_context_is_the_patient_record_as_json() -> None:
     patient = _patient("P002")
     card = hot_context(patient, NOW)
-    # The chart is stamped, then the record is injected whole and unmodified.
     assert card.startswith("CHART (verified) — as of 2026-10-17T10:00")
     assert json.loads(card.split("\n", 1)[1]) == patient
 
@@ -46,8 +43,8 @@ def test_hot_context_carries_the_recovery_plan_and_appointment() -> None:
     card = hot_context(_patient("P002"), NOW)
     assert "total_knee_replacement" in card
     assert "as tolerated, walking with a walker" in card
-    assert "2026-10-28" in card  # suture removal
-    assert "2026-10-24" in card  # next appointment date
+    assert "2026-10-28" in card
+    assert "2026-10-24" in card
     assert "11:30" in card
 
 
@@ -68,7 +65,6 @@ def test_hot_context_carries_caregiver_and_tickets() -> None:
 
 
 def test_hot_context_is_bounded() -> None:
-    # A latency and privacy control: the context must stay small.
     assert len(hot_context(_patient("P005"), NOW).split()) < 200
 
 

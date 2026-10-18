@@ -11,13 +11,10 @@ import { TokenSource } from "livekit-client";
 import "@livekit/components-styles";
 import demoPatients from "./demo-patients.json";
 
-// LiveKit Cloud -> Project -> Settings -> Development token server -> Token server ID.
-// Set as a build-time environment variable (VITE_LIVEKIT_TOKEN_SERVER_ID).
 const TOKEN_SERVER_ID = import.meta.env.VITE_LIVEKIT_TOKEN_SERVER_ID as
   | string
   | undefined;
 
-// The agent's dispatch name: @server.rtc_session(agent_name="agent-ortho").
 const AGENT_NAME = import.meta.env.VITE_LIVEKIT_AGENT_NAME ?? "agent-ortho";
 
 type DemoPatient = {
@@ -99,8 +96,6 @@ function Call({
     () => TokenSource.developmentTokenServer(TOKEN_SERVER_ID!),
     [],
   );
-  // The selected person travels in the room name; the agent loads that
-  // patient directly, without going through caller ID.
   const session = useSession(tokenSource, {
     roomName: `dev-${patient.id}`,
     agentName: AGENT_NAME,

@@ -1,15 +1,3 @@
-# Deploys the agent to LiveKit Cloud on every push to main.
-#
-# One-time setup:
-#   1. Run `lk cloud auth` and `lk agent create --region ap-south` locally to
-#      register the agent, then commit the generated livekit.toml.
-#   2. Add repository secrets (Settings -> Secrets and variables -> Actions):
-#      LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET, GROK_MODEL, GROK_VOICE
-#
-# The agent is pinned to Mumbai (ap-south) for low latency in India. A region is
-# chosen when the agent is created and can't be changed afterward.
-#
-# Docs: https://docs.livekit.io/deploy/agents/managing-deployments/#deploy-with-github-actions
 name: Deploy
 
 on:
@@ -31,7 +19,6 @@ jobs:
       LIVEKIT_URL: ${{ secrets.LIVEKIT_URL }}
       LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
       LIVEKIT_API_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
-      # Agent secrets, in the deploy action's comma-separated format.
       SECRET_LIST: GROK_MODEL=${{ secrets.GROK_MODEL }},GROK_VOICE=${{ secrets.GROK_VOICE }}
 
     steps:

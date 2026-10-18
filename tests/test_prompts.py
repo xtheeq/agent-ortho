@@ -1,5 +1,3 @@
-"""Tests for the extracted prompt content and builders."""
-
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -21,7 +19,6 @@ def _patient(patient_id: str):
 
 
 def test_system_instructions_are_loaded_from_markdown() -> None:
-    # Real newlines, not a Python literal with escaped ones.
     assert SYSTEM_INSTRUCTIONS.startswith("## SPEECH STYLE")
     assert "NEVER reply in pure English" in SYSTEM_INSTRUCTIONS
     assert "\\n" not in SYSTEM_INSTRUCTIONS
@@ -31,7 +28,7 @@ def test_assistant_instructions_append_the_chart() -> None:
     text = assistant_instructions(_patient("P002"), now=NOW)
     assert text.startswith(SYSTEM_INSTRUCTIONS)
     assert "## CALLER ON FILE (authoritative)" in text
-    assert "லக்ஷ்மி" in text  # P002's name, injected from the chart
+    assert "லக்ஷ்மி" in text
     assert "total_knee_replacement" in text
 
 

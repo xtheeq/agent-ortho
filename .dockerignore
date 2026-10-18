@@ -1,16 +1,12 @@
-# Project tests
 test/
 tests/
 eval/
 evals/
 
-# Frontend (separate web app; not part of the agent image)
 frontend/
 
-# Local reference clones
 references/
 
-# Python bytecode and artifacts
 __pycache__/
 *.py[cod]
 *.pyo
@@ -19,28 +15,23 @@ __pycache__/
 dist/
 build/
 
-# Virtual environments
 .venv/
 venv/
 
-# Caches and test output
 .cache/
 .pytest_cache/
 .ruff_cache/
 coverage/
 
-# Logs and temp files
 *.log
 *.gz
 *.tgz
 .tmp
 .cache
 
-# Environment variables
 .env
 .env.*
 
-# VCS, editor, OS
 .git
 .gitignore
 .gitattributes
@@ -49,12 +40,9 @@ coverage/
 .vscode/
 .DS_Store
 
-# Project docs and misc
-README.md
 CONTRIBUTING.md
 LICENSE
 
-# Coding agent files
 .agents/
 skills-lock.json
 .claude/

@@ -1,18 +1,12 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  // Must match the deployed Worker name (this is what ortho-agent.atheeq.dev
-  // and agent-ortho.atheeq.workers.dev point at). Committing this file stops
-  // `wrangler deploy` from running its interactive Vite auto-setup.
   "name": "agent-ortho",
-  // Set this to today's date when you first deploy.
   "compatibility_date": "2026-10-17",
   "observability": {
     "enabled": true
   },
-  // Static site only — no Worker script, so no `main` and no assets binding.
   "assets": {
     "directory": "./dist",
-    // Client-side routes serve index.html.
     "not_found_handling": "single-page-application"
   }
 }
